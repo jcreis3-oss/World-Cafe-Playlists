@@ -87,6 +87,14 @@
   .sync-pill.ok { background: var(--spotify-soft); color: var(--spotify-text); border-color: var(--spotify-line); }
   .sync-pill.busy { background: var(--blue-soft); color: var(--blue); border-color: var(--blue-line); }
   .sync-pill.warn { background: var(--amber-soft); color: #92400e; border-color: #fcd9a5; }
+  #role-pill { vertical-align: middle; }
+  .ro-bar { background: var(--amber-soft); border: 1px solid #fcd9a5; border-radius: 12px; padding: 12px 16px; margin: 0 0 16px; color: #92400e; font-size: 0.92rem; }
+  .ro-bar .row { margin-top: 8px; }
+  .finish-jobs { margin: 8px 0 12px 20px; font-size: 0.92rem; }
+  .sync-gate { background: var(--pill); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-top: 10px; font-size: 0.88rem; }
+  .sync-gate label { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; }
+  .sync-gate input[type="number"] { width: 110px; }
+  .sg-stop { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--amber-soft); border: 1px solid #fcd9a5; color: #92400e; }
   .sync-pill.err { background: var(--yt-soft); color: var(--danger); border-color: var(--yt-line); }
   .sync-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 4px; }
   .sync-sides > div { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; }
@@ -477,6 +485,24 @@
   .live-list li.pl-member { flex-wrap: wrap; row-gap: 0; }
   .live-list li > .in-pl { flex: 1 1 100%; margin: 0 0 0 30px; }
   .builder-list .t div.meta { font-size: 0.8rem; color: var(--muted); }
+  /* Editing a saved playlist (a draft until saved) */
+  .pe-bar { border: 1px solid var(--indigo); background: #f5f6ff; border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+  .pe-bar .pe-title { font-weight: 800; overflow-wrap: anywhere; }
+  .pe-bar .pe-state { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+  .pe-bar .pe-state.dirty { color: #b45309; }
+  .pe-bar p { font-size: 0.85rem; color: var(--muted); margin: 6px 0; }
+  .pe-bar .pe-warn { background: var(--amber-soft); color: #92400e; border-radius: 8px; padding: 8px 10px; font-weight: 600; }
+  .pe-bar .row, .pe-foot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .pe-bar .btn, .pe-foot .btn { white-space: normal; overflow-wrap: anywhere; }
+  .pe-bar input[type="text"] { flex: 1 1 200px; width: auto; min-width: 0; }
+  .pe-bar, .playlist-card { scroll-margin-top: calc(var(--dock-top-h, 0px) + 12px); }
+  .pe-note { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border: 1px solid var(--indigo); background: #f5f6ff; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 0.88rem; }
+  .pe-note span { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+  .pe-bar[hidden], .pe-note[hidden], .pe-foot[hidden], .selbar-add[hidden] { display: none; }
+  .pe-badge { font-size: 0.72rem; font-weight: 800; color: var(--indigo); background: #eef2ff; border-radius: 6px; padding: 2px 8px; }
+  .pe-badge.saved { color: var(--spotify-text); background: var(--spotify-soft); }
+  .builder-list li.pe-pick { outline: 2px solid var(--amber); outline-offset: -1px; border-radius: 8px; background: var(--amber-soft); }
+  #selbar-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .playlist-card.flash { box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.45); transition: box-shadow 0.3s; }
   .builder-list .n { width: 26px; text-align: right; color: var(--muted); font-size: 0.85rem; flex: none; }
   .builder-list .t { flex: 1; min-width: 0; }
@@ -860,7 +886,7 @@
         <span class="logo-tile ootb" title="Out of the Box with Paul Shugrue"><img src="data:image/png;base64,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" alt="Out of the Box with Paul Shugrue"></span>
       </div>
       <div>
-        <h1>World Cafe Vault <span class="freq-pill">WXPN 88.5 FM</span> <button type="button" class="sync-pill" id="sync-pill" hidden title="Sync now"></button></h1>
+        <h1>World Cafe Vault <span class="freq-pill">WXPN 88.5 FM</span> <button type="button" class="sync-pill" id="sync-pill" hidden title="Sync now"></button> <button type="button" class="sync-pill" id="role-pill" hidden></button></h1>
         <div class="subtitle">Daily Broadcast Playlists, Live Studio 1A Sessions &amp; Streaming Index</div>
       </div>
     </div>
@@ -877,6 +903,7 @@
 </header>
 
 <main class="container">
+  <div class="ro-bar" id="ro-bar" role="status" hidden></div>
   <section class="metrics">
     <div class="card metric">
       <div class="label">Total Tracks</div>
@@ -1000,6 +1027,7 @@
       </div>
     </div>
 
+    <div class="pe-note" data-pe-note hidden></div>
     <div class="card table-card">
       <div class="table-top">
         <span class="count" id="result-count">Showing 0 of 0 Total Tracks</span>
@@ -1037,6 +1065,7 @@
 
   <!-- ===================== LIVE SESSIONS ===================== -->
   <section class="view" id="view-live" hidden>
+    <div class="pe-note" data-pe-note hidden></div>
     <div class="grid-cards" id="live-cards"></div>
   </section>
 
@@ -1063,9 +1092,11 @@
     <div class="two-col">
       <div class="card panel">
         <h2><span class="ico" data-icon="radio"></span>Current selection <span class="stat blue" id="creator-count">0 tracks</span></h2>
+        <div class="pe-bar" id="pe-bar" role="region" aria-label="Editing a saved playlist" hidden></div>
         <p class="lead" id="builder-empty">Tick tracks in Song Explorer or Live Sessions &amp; Artists to add them here.</p>
         <ol class="builder-list" id="builder-list"></ol>
-        <div class="row">
+        <div class="pe-foot" id="pe-foot" hidden></div>
+        <div class="row" id="pl-save-row">
           <select id="pl-target" aria-label="Save to" title="Save to a new playlist, or add to one you already have"><option value="">New playlist</option></select>
           <input type="text" id="pl-name" placeholder="Playlist name" aria-label="New playlist name" style="flex:1 1 220px; width:auto">
           <button class="btn btn-indigo" id="btn-save-pl">Save playlist</button>
@@ -1084,7 +1115,7 @@
       </div>
       <div class="card panel">
         <h2>Saved playlists</h2>
-        <p class="lead">Open one to see its tracks, load it back into the selection, or copy it as text.</p>
+        <p class="lead">Open one to see its tracks, edit it, load it into the selection, or copy it as text.</p>
         <div id="saved-playlists"></div>
       </div>
     </div>
@@ -1163,7 +1194,7 @@
   <div class="modal wide">
     <div class="cc-top">
     <div class="modal-head"><h2 id="import-title">Imports, Connections, etc.</h2><button class="close-x" id="import-close" aria-label="Close">×</button></div>
-      <div class="cc-tools"><p class="cc-note">World Cafe daily shows, XPoNential Radio, AltRadio and Out of the Box can be imported here. The Sheet's CSV import still works too.</p><button type="button" class="cc-all" id="cc-all">Expand all</button></div>
+      <div class="cc-tools"><p class="cc-note">World Cafe daily shows, XPoNential Radio, AltRadio and Out of the Box can be imported here. The Sheet's CSV import still works too. <span id="build-label"></span></p><button type="button" class="cc-all" id="cc-all">Expand all</button></div>
     </div>
     <div class="cc-group">Imports</div>
     <div class="section cc-sec" id="wcd-import">
@@ -1288,8 +1319,15 @@
       <div class="row">
         <label class="small muted" style="display:flex;align-items:center;gap:8px">This device's name <input type="text" id="sync-device" maxlength="30" style="width:150px"></label>
       </div>
+      <div class="sync-gate" id="sync-gate">
+        <b>Sync is off in this version until you turn it on here.</b> Older copies of the app don't know the one-tab rule, so they must be out of the way first.
+        <label><input type="checkbox" id="sg-closed"><span>Every older copy of the app is closed or updated, on all my synced devices.</span></label>
+        <label style="align-items:center">Server version I wrote down <input type="number" id="sg-base" min="0" step="1" inputmode="numeric" autocomplete="off"></label>
+        <div class="muted small" id="sg-last" style="margin-top:4px"></div>
+        <div id="sg-result" role="status"></div>
+      </div>
       <div class="row" style="margin-top:8px">
-        <button class="btn btn-indigo" id="sync-toggle">Turn on sync</button>
+        <button class="btn btn-indigo" id="sync-toggle">Compare and turn on sync</button>
         <button class="btn btn-outline" id="sync-now">Sync now</button>
         <button class="btn btn-outline" id="sync-history">Saved copies</button>
         <button class="btn btn-soft" id="sync-undo" hidden>Undo last replace</button>
@@ -1414,6 +1452,10 @@
 </div>
 
 <!-- Confirm Modal -->
+<div class="modal-backdrop" id="finish-modal" role="alertdialog" aria-modal="true" aria-labelledby="finish-title">
+  <div class="modal small"><h2 id="finish-title" style="margin-bottom:10px"></h2><div id="finish-body"></div></div>
+</div>
+
 <div class="modal-backdrop" id="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
   <div class="modal small">
     <h2 id="confirm-title" style="margin-bottom:10px">Are you sure?</h2>
@@ -1510,17 +1552,21 @@ function emptyDb() {
   return { version: 1, tracks: [], shows: [], playlists: [], selection: [], settings: {} };
 }
 
+// The library text this tab last read or stored. It is read only after this tab has asked for the write lock
+// (see "One writing tab"); until then the library in memory is empty and nothing can be stored.
+let dbRaw = null;
+let db = emptyDb();
+// Returns the stored library, or null if there is one that cannot be read.
 function loadDb() {
   try {
-    const raw = localStorage.getItem(STORE_KEY);
-    if (raw) return Object.assign(emptyDb(), JSON.parse(raw));
+    dbRaw = localStorage.getItem(STORE_KEY);
+    return dbRaw ? Object.assign(emptyDb(), JSON.parse(dbRaw)) : emptyDb();
   } catch (e) {
     console.warn('Could not read saved library', e);
+    return null;
   }
-  return emptyDb();
 }
 
-let db = loadDb();
 // Converts legacy source names (tracks and shows) in a library object. Returns how many records changed.
 function normalizeSources(d) {
   let n = 0;
@@ -1538,16 +1584,310 @@ function dropStaleExports() {
   return db.youtubeExports.length !== before;
 }
 
-var libNumCache = null, dupeCache = null;   // display caches, rebuilt after any change
-function saveDb() {
-  libNumCache = dupeCache = null;
-  try {
-    localStorage.setItem(STORE_KEY, JSON.stringify(db));
-  } catch (e) {
-    toast('Could not save to this browser: ' + e.message, 'error');
+var libNumCache = null, dupeCache = null, membershipCache = null;   // display caches, rebuilt after any change
+var plDraft = null;                // the saved playlist being edited (see "Editing a saved playlist")
+// Returns whether the library was stored. If not, nothing is changed: the stored library stays as it is, no sync
+// is scheduled, a message says why, and the library in memory goes back to the stored one (strict: the caller
+// puts its own change back). Callers report success only when this returns true.
+function saveDb(strict) {
+  libNumCache = dupeCache = membershipCache = null;
+  let raw = '';
+  if (!canStore()) refuse();
+  else if (!storedIsMine()) writerLost();      // an older build that is still open stored another library
+  else {
+    raw = JSON.stringify(db);
+    const was = syncState && syncState.dirty, synced = syncOn();
+    const marked = syncApplying || syncMarkDirty();   // without its sync record, a newer server copy could replace this change unasked
+    if (marked && storePut(STORE_KEY, raw)) {
+      dbRaw = raw;
+      syncNoteChange();
+      if (synced && !syncOn()) toast('Sync is paused on this device. ' + syncNote, 'error');
+      return true;
+    }
+    const why = storeError;
+    if (marked && !syncApplying && !was && syncState.dirty) { syncState.dirty = false; syncSave(); }
+    toast('Not saved. This browser could not store ' + (marked ? 'the change' : 'the sync record that protects this change') + ', so nothing was changed: ' + why, 'error');
   }
-  if (typeof syncNoteChange === 'function') syncNoteChange();
+  if (strict !== true) revertDb();
+  return false;
 }
+
+/* =========================================================
+   One writing tab
+   The whole library is one text in browser storage, so only one tab of this browser may change it. That
+   tab holds an exclusive Web Lock from start-up until it is closed or reloaded. Every other tab is
+   read-only: it never writes to localStorage and never syncs. A tab asks for the lock once, while it
+   starts. It never waits for it, takes it over or gets it later: to switch tabs, finish and close the
+   writing tab, then reload the other one.
+   canStart(): new changes may begin here.   canStore(): work that is already running may still save.
+   ========================================================= */
+const BUILD = 'One-writer test build 4.1';
+const WRITE_LOCK = STORE_KEY + '.writer';
+const role = { state: 'starting', why: '', seen: false };   // starting, writer, finishing, finished, reader, lost
+const canStart = () => role.state === 'writer';
+const canStore = () => role.state === 'writer' || role.state === 'finishing';
+let storeError = '', toldRefused = 0;
+
+const ROLE_WHY = {
+  taken: 'Another tab in this browser is the editing tab.',
+  unsupported: 'This browser cannot give one tab sole write access, so the app stays read-only here.',
+  failed: 'This tab could not make sure that it is the only one writing.',
+  unreadable: 'The saved library could not be read, so this tab leaves it alone.',
+  changed: 'The saved library was changed or cleared outside this tab, probably by an older copy of the app that is still open.',
+  released: 'This tab lost its sole write access.'
+};
+function refusedText() {
+  if (role.state === 'starting') return 'Nothing was changed: the app is still starting.';
+  if (role.state === 'finishing' || role.state === 'finished') return 'Nothing was changed: you pressed Finish here in this tab.';
+  if (role.state === 'lost') return 'Nothing was saved: this tab has stopped saving. ' + ROLE_WHY[role.why];
+  return 'Nothing was changed: this tab is read-only. ' + ROLE_WHY[role.why];
+}
+// One message per action, also when a control and the function behind it both refuse.
+function refuse() {
+  if (Date.now() - toldRefused > 400) toast(refusedText(), 'error');
+  toldRefused = Date.now();
+  return false;
+}
+const mayStart = () => canStart() || refuse();
+const mayStore = () => canStore() || refuse();
+
+// The only place in the app that writes to localStorage. value null removes the key. Returns whether it was stored.
+function storePut(key, value) {
+  if (!canStore()) return false;
+  try {
+    if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value);
+    return true;
+  } catch (e) { storeError = e.message; return false; }
+}
+
+// Asks for the lock, once. Answers 'held', 'taken', 'unsupported' or 'failed'.
+function takeWriteLock() {
+  return new Promise((resolve) => {
+    if (!navigator.locks || typeof navigator.locks.request !== 'function') { resolve('unsupported'); return; }
+    let held = false;
+    const over = () => { if (held) writerLost('released'); else resolve('failed'); };
+    try {
+      navigator.locks.request(WRITE_LOCK, { mode: 'exclusive', ifAvailable: true }, (lock) => {
+        if (!lock) { resolve('taken'); return undefined; }
+        held = true;
+        resolve('held');
+        return new Promise(() => {});   // held until this page is gone
+      }).then(over, over);
+    } catch (e) { resolve('failed'); }
+  });
+}
+
+// Whether the stored library is still the text this tab last read or stored. Only an older build, which knows
+// nothing of the lock, or clearing the browser's data can make it a different one.
+function storedIsMine() {
+  try { return localStorage.getItem(STORE_KEY) === dbRaw; } catch (e) { return false; }
+}
+// Stops saving and syncing for good in this tab. What is stored stays as it is, and the draft is kept.
+function writerLost(why) {
+  if (!canStore()) return false;
+  role.state = 'lost';
+  role.why = why || 'changed';
+  clearTimeout(syncTimer);
+  spBulk.cancel = ytState.cancel = true;
+  revertDb();
+  renderRole();
+  refuse();
+  return false;
+}
+const stillMine = () => (canStore() ? storedIsMine() || writerLost() : refuse());
+
+// Puts the library in this tab back to the one it last read or stored.
+function revertDb() {
+  try { db = dbRaw ? Object.assign(emptyDb(), JSON.parse(dbRaw)) : emptyDb(); } catch (e) { return; }
+  normalizeSources(db);
+  const ids = new Set(db.tracks.map((t) => t.id));
+  db.selection = db.selection.filter((id) => ids.has(id));
+  libNumCache = dupeCache = membershipCache = null;
+  renderAll();
+}
+
+// Running work, so that Finish here can wait for it.
+const jobs = new Map();
+let jobSeq = 0, jobWaiters = [];
+function runJob(label, fn) {
+  const id = ++jobSeq;
+  const end = () => {
+    jobs.delete(id);
+    if (!jobs.size) jobWaiters.splice(0).forEach((f) => f());
+    renderFinish();
+  };
+  jobs.set(id, label);
+  let p;
+  try { p = fn(); } catch (e) { end(); throw e; }
+  if (!p || typeof p.then !== 'function') { end(); return p; }
+  renderFinish();
+  return p.then((v) => { end(); return v; }, (e) => { end(); throw e; });
+}
+const jobsSettled = () => (jobs.size ? new Promise((r) => jobWaiters.push(r)) : Promise.resolve());
+// An action that changes the library, the draft or an online playlist: refused unless this is the writing tab.
+function writeAction(label, fn, quiet) {
+  return function (...args) {
+    if (!canStart()) {
+      if (args[0] && typeof args[0].preventDefault === 'function') args[0].preventDefault();
+      return quiet ? false : refuse();
+    }
+    return runJob(label, () => fn.apply(this, args));
+  };
+}
+commitImport = writeAction('CSV import', commitImport);
+saveTrackFromForm = writeAction('Saving a song', saveTrackFromForm);
+deleteTrack = writeAction('Deleting a track', deleteTrack);
+restore = writeAction('Restoring a backup', restore);
+wipe = writeAction('Clearing the library', wipe);
+dpDeleteGroup = writeAction('Deleting duplicates', dpDeleteGroup);
+dpUndoAll = writeAction('Undoing duplicate deletions', dpUndoAll);
+arLookup = writeAction('Looking up an artist', arLookup);
+toggleSelect = writeAction('Selecting', toggleSelect);
+savePlaylist = writeAction('Saving a playlist', savePlaylist);
+plAddSelection = writeAction('Adding to a playlist', plAddSelection);
+plMove = writeAction('Moving a playlist', plMove);
+plStartEdit = writeAction('Opening a draft', plStartEdit);
+plLeave = writeAction('Closing the draft', plLeave);
+plRevert = writeAction('Reverting the draft', plRevert);
+plDraftRow = writeAction('Changing the draft', plDraftRow);
+plSaveEdit = writeAction('Saving the draft', plSaveEdit);
+plSaveAsNew = writeAction('Saving the draft', plSaveAsNew);
+plLoadLatest = writeAction('Loading a playlist', plLoadLatest);
+spRunBulk = writeAction('Spotify link search', spRunBulk);
+spUndoRun = writeAction('Undoing a run', spUndoRun);
+spExport = writeAction('Spotify export', spExport);
+spRemoveExport = writeAction('Removing a Spotify playlist', spRemoveExport);
+ytRun = writeAction('YouTube link search', ytRun);
+ytExport = writeAction('YouTube export', ytExport);
+ytRetryFailed = writeAction('YouTube export', ytRetryFailed);
+ytDeleteExport = writeAction('Deleting a YouTube playlist', ytDeleteExport);
+aiRun = writeAction('AI playlist suggestions', aiRun);
+ootbImport = writeAction('Show import', ootbImport);
+ootbUndo = writeAction('Undoing an import', ootbUndo);
+wcdImport = writeAction('Show import', wcdImport);
+wcpAutoFill = writeAction('Show page links', wcpAutoFill, true);
+wcpApply = writeAction('Show page links', wcpApply);
+wcpUndo = writeAction('Undoing show page links', wcpUndo);
+hrImport = writeAction('Show import', hrImport);
+xpoUndo = writeAction('Undoing the rename', xpoUndo);
+syncTurnOn = writeAction('Turning on sync', syncTurnOn);
+syncRestoreCopy = writeAction('Restoring a synced copy', syncRestoreCopy);
+syncUndoReplace = writeAction('Undoing a replace', syncUndoReplace);
+
+// Controls that change something: dimmed and switched off unless this is the writing tab. The functions behind
+// them and storePut() refuse as well. Stop buttons stay usable.
+const CHANGE_CONTROLS = ['.row-check', '#chk-all', '.ct-check', '[data-act]', '#btn-add', '#btn-add-artist', '#btn-resolve',
+  '#track-form :is(input, select, textarea, button[type="submit"])', '#artist-form :is(input, button[type="submit"])', '[data-ar-add]',
+  '[data-dp-delete]', '[data-dp-undo]', '[data-dp-edit]', '#builder-list [data-op]', '#btn-clear-sel', '#btn-save-pl', '#pl-name', '#pl-target', '#btn-sp-export', '#btn-yt-export',
+  '[data-pe]:not([data-pe="open"])', '#pe-newname', '[data-pl]:not([data-pl="copy"])', '.pl-grip',
+  '#ai-run', '#ai-use', '#ai-add', '#ai-clear', '#ai-results [data-op]', '#selbar-add', '#selbar-clear', '[data-add-pl]',
+  '#import-modal .cc-body :is(button, input, select, .file-drop, label.btn):not(#btn-backup)',
+  '#resolve-body :is(button, input, select):not(#rs-cancel, #yt-cancel)',
+  '#sp-export-body :is(button, input):not([data-close])', '#yt-export-body :is(button, input):not([data-close])'].join(', ');
+['click', 'mousedown', 'keydown', 'change', 'submit', 'dragstart', 'drop'].forEach((type) => document.addEventListener(type, (e) => {
+  if (canStart() || !e.target.closest || !e.target.closest(CHANGE_CONTROLS)) return;
+  if (type === 'keydown' && /^(Tab|Escape|Shift|Control|Alt|Meta|Arrow.*|Page.*)$/.test(e.key)) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if (type !== 'mousedown' && type !== 'dragstart') refuse();
+}, true));
+
+document.head.appendChild(Object.assign(document.createElement('style'), { textContent: 'body.ro :is(' + CHANGE_CONTROLS + ') { opacity: 0.45; cursor: not-allowed; }' }));
+
+// The header button, the read-only bar and the dimmed controls.
+function renderRole() {
+  document.body.classList.toggle('ro', !canStart());
+  const b = $('#role-pill');
+  b.hidden = role.state === 'starting';
+  b.textContent = canStart() ? 'Finish here' : role.state === 'finishing' ? 'Finishing…' : role.state === 'finished' ? 'Finished' : 'Read-only';
+  b.className = 'sync-pill' + (canStart() ? '' : ' warn');
+  b.title = canStart() ? 'This is the editing tab. Press this before you switch to another tab.' : 'This tab cannot change the library';
+  const bar = $('#ro-bar'), lost = role.state === 'lost';
+  bar.hidden = !lost && role.state !== 'reader';
+  if (!bar.hidden) {
+    bar.innerHTML = '<p><b>' + (lost ? 'This tab has stopped saving and syncing.' : 'This tab is read-only.') + '</b> ' + escapeHtml(ROLE_WHY[role.why]) + ' ' +
+      (lost ? 'Your last change here may not be saved. Close every other World Cafe Vault tab, then reload this one. The backup button downloads the library as this tab last saved it.'
+        : role.why === 'unreadable' ? 'Nothing is saved or synced here. Check your backups before you clear this browser\'s data.'
+        : 'You can browse, filter, play, copy and back up here, but nothing is saved or synced.' +
+          (role.why === 'taken' ? ' To switch: press <b>Finish here</b> in the editing tab, close that tab when it says it is done, then reload this one.' : '')) +
+      (plDraft ? ' Your unsaved draft of "' + escapeHtml(plDraft.name) + '" is kept in this tab.' : '') +
+      (role.seen ? ' <b>The library has changed since this tab loaded it: reload to see it.</b>' : '') + '</p>' +
+      '<div class="row"><button type="button" class="btn btn-outline btn-sm" data-role="reload">Reload this tab</button>' +
+      (role.why === 'unreadable' ? '' : '<button type="button" class="btn btn-soft btn-sm" data-role="backup">Download a backup</button>') + '</div>';
+  }
+  renderFinish();
+}
+
+/* ---------- Finish here: before switching to another tab ---------- */
+let finishAsk = false, finishNote = '';
+function renderFinish() {
+  const open = finishAsk || role.state === 'finishing' || role.state === 'finished';
+  $('#finish-modal').classList.toggle('open', open);
+  if (!open) return;
+  let title, html;
+  if (finishAsk) {
+    title = 'You have an unsaved draft';
+    html = '<p>Your changes to "' + escapeHtml(plDraft ? plDraft.name : '') + '" are not saved yet.</p><div class="modal-actions">' +
+      '<button type="button" class="btn btn-soft" data-fin="back">Keep editing</button>' +
+      '<button type="button" class="btn btn-outline" data-fin="discard">Discard draft</button>' +
+      '<button type="button" class="btn btn-indigo" data-fin="save">Save changes</button></div>';
+  } else if (role.state === 'finishing') {
+    const searching = rsBusy() && !(spBulk.cancel || ytState.cancel);
+    title = 'Finishing…';
+    html = '<p>New changes are switched off in this tab. Keep it open until this work is done:</p><ul class="finish-jobs">' +
+      [...new Set(jobs.values())].map((l) => '<li>' + escapeHtml(l) + '</li>').join('') + '</ul>' +
+      (searching ? '<div class="modal-actions"><button type="button" class="btn btn-soft" data-fin="stop">Stop the link search after this song</button></div>' : '');
+  } else {
+    title = 'You can close this tab now';
+    html = '<p>Everything in this tab has finished. ' + escapeHtml(finishNote) + '</p><p>Close this tab, then reload the tab you want to use. Until this one is closed, no other tab can change the library.</p>' +
+      '<div class="modal-actions"><button type="button" class="btn btn-soft" data-fin="reload">Reload and keep using this tab</button></div>';
+  }
+  $('#finish-title').textContent = title;
+  if ($('#finish-body').dataset.html !== html) { $('#finish-body').innerHTML = html; $('#finish-body').dataset.html = html; }
+}
+async function finishHere() {
+  if (!mayStart()) return;
+  if (plDraft && plDirty()) { finishAsk = true; renderFinish(); return; }
+  if (plDraft) { plEnd(); plRefresh(); }
+  role.state = 'finishing';                    // nothing new starts; running work may still save
+  clearTimeout(syncTimer);
+  renderRole();
+  await jobsSettled();
+  // Changes that were still waiting for their sync go out now, once, as part of the pending work.
+  if (syncOn() && syncState.dirty && !syncDeferred) await runJob('Sync', () => syncRun());
+  await jobsSettled();
+  if (role.state !== 'finishing') return;      // stopped by a write from outside: the bar says so
+  finishNote = 'The library is saved in this browser. ' + (!syncOn() ? 'Sync is off on this device.'
+    : syncState.dirty ? 'The last changes are not synced yet. They are sent after the next start.' : 'It is synced as version ' + syncState.base + '.');
+  role.state = 'finished';
+  renderRole();
+}
+document.addEventListener('click', (e) => {
+  const f = e.target.closest('[data-fin]'), r = e.target.closest('[data-role]');
+  if (e.target.closest('#role-pill') && canStart()) finishHere();
+  if (r) { if (r.dataset.role === 'reload') location.reload(); else backup(); }
+  if (!f) return;
+  const what = f.dataset.fin;
+  if (what === 'reload') location.reload();
+  if (what === 'stop') { spBulk.cancel = ytState.cancel = true; renderFinish(); }
+  if (what === 'back') { finishAsk = false; renderFinish(); }
+  if (what === 'discard' || what === 'save') {
+    finishAsk = false;
+    if (what === 'discard') plEnd(); else plSaveEdit();
+    renderFinish();
+    if (plDraft) plShowDraft(); else { plRefresh(); finishHere(); }   // not saved: the message says why
+  }
+});
+
+// Something outside this tab changed the stored library.
+window.addEventListener('storage', (e) => {
+  if (e.storageArea && e.storageArea !== localStorage) return;
+  if (e.key !== null && e.key !== STORE_KEY) return;
+  if (canStore()) { if (!storedIsMine()) writerLost(); }
+  else if (role.state === 'reader') { role.seen = true; renderRole(); }
+});
+// Brought back from the browser's back/forward cache: the lock may be gone, so start again.
+window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 
 /* =========================================================
    Small helpers
@@ -1972,7 +2312,7 @@ function commitImport() {
   }
   plEnsureOrder();
   db.playlists.unshift(...plan.newPlaylists);
-  saveDb();
+  if (!saveDb()) return;                       // the preview stays, so you can try again
   pendingImport = null;
   $('#import-preview').innerHTML = '';
   $('#csv-files').value = '';
@@ -2135,7 +2475,7 @@ function renderMetricsAndCounts() {
   $('#tc-songs').textContent = total;
   $('#tc-shows').textContent = shows;
   $('#tc-live').textContent = live;
-  $('#tc-creator').textContent = db.selection.length;
+  $('#tc-creator').textContent = selCount();
   const dg = dupeGroups();
   const nStrong = dg.filter((g) => g.level === 'STRONG').length, nLikely = dg.filter((g) => g.level === 'LIKELY').length;
   $('#btn-dupes .n').textContent = ' (' + nStrong + ')';
@@ -2187,7 +2527,7 @@ function importStarts(list) {
 function renderTable() {
   const list = filteredTracks();
   lastRendered = list;
-  const sel = new Set(db.selection);
+  const sel = new Set(selIds());
   const body = $('#track-body');
   if (!db.tracks.length) {
     body.innerHTML = '<tr class="empty-row"><td colspan="10">Your library is empty. Use <b>Import</b> above to load your Sheet CSVs or restore a backup.</td></tr>';
@@ -2284,7 +2624,7 @@ function hourlyDayCard(g) {
    Live Sessions & Artists
    ========================================================= */
 function renderLive() {
-  const sel = new Set(db.selection);
+  const sel = new Set(selIds());
   const groups = new Map();
   scopedTracks().filter((t) => t.type === LIVE).forEach((t) => {
     const k = broadcastKey(t);
@@ -2323,21 +2663,27 @@ function itemLabel(item) {
 
 function renderCreator() {
   plEnsureOrder();
-  const sel = db.selection.map(trackById).filter(Boolean);
-  $('#builder-empty').style.display = sel.length ? 'none' : '';
-  $('#creator-count').textContent = sel.length + ' track' + (sel.length === 1 ? '' : 's');
-  $('#builder-list').innerHTML = sel.map((t, i) =>
-    '<li data-id="' + t.id + '"' + (membershipFor(t.id).length ? ' class="pl-member"' : '') + '><span class="n">' + (i + 1) + '</span>' +
-    '<div class="t"><div><b>' + escapeHtml(t.song) + '</b> · ' + escapeHtml(t.artist) + '</div>' +
-    '<div class="meta">' + escapeHtml([t.source, t.showLabel || t.showDate].filter(Boolean).join(' · ')) + (t.type === LIVE ? ' · ★ live' : '') + '</div>' + membershipHtml(t.id) + '</div>' +
-    '<button class="pq-row" data-pq-start="sel" data-pq-row aria-label="Play from here" title="Play from here">' + icon('play') + '</button>' +
+  const rows = selRows();
+  const sel = rows.map((r) => r.t).filter(Boolean);
+  $('#builder-empty').style.display = rows.length || plDraft ? 'none' : '';
+  $('#creator-count').textContent = rows.length + ' track' + (rows.length === 1 ? '' : 's');
+  $('#builder-list').innerHTML = rows.map((r, i) => {
+    const t = r.t;
+    const cls = [t && membershipFor(t.id).length ? 'pl-member' : '', t && plPick.has(t.id) ? 'pe-pick' : ''].filter(Boolean).join(' ');
+    return '<li' + (t ? ' data-id="' + t.id + '"' : '') + (r.k ? ' data-rk="' + r.k + '"' : '') + (cls ? ' class="' + cls + '"' : '') + '><span class="n">' + (i + 1) + '</span>' +
+    '<div class="t"><div><b>' + escapeHtml(t ? t.song : r.song) + '</b> · ' + escapeHtml(t ? t.artist : r.artist) + '</div>' +
+    '<div class="meta">' + (t ? escapeHtml([t.source, t.showLabel || t.showDate].filter(Boolean).join(' · ')) + (t.type === LIVE ? ' · ★ live' : '') : 'Text only (not in library)') +
+      (r.note ? ' · ' + escapeHtml(r.note) : '') + '</div>' + (t ? membershipHtml(t.id) : '') + '</div>' +
+    (t ? '<button class="pq-row" data-pq-start="sel" data-pq-row aria-label="Play from here" title="Play from here">' + icon('play') + '</button>' : '') +
     '<button class="icon-btn" data-op="up" aria-label="Move up">' + icon('up') + '</button>' +
     '<button class="icon-btn" data-op="down" aria-label="Move down">' + icon('down') + '</button>' +
-    '<button class="icon-btn del" data-op="remove" aria-label="Remove">' + icon('x') + '</button></li>').join('');
+    '<button class="icon-btn del" data-op="remove" aria-label="Remove">' + icon('x') + '</button></li>';
+  }).join('');
   $('#btn-play-sel').disabled = !sel.length;
-  $('#pq-resume-sel').innerHTML = pqResumeHtml('sel');
-  $('#export-text').value = sel.map((t) => t.artist + ' - ' + t.song).join('\n');
+  $('#pq-resume-sel').innerHTML = plDraft ? '' : pqResumeHtml('sel');
+  $('#export-text').value = rows.map((r) => (r.t ? r.t.artist + ' - ' + r.t.song : r.artist + ' - ' + r.song)).join('\n');
   $('#btn-save-pl').disabled = !sel.length;
+  renderPlEdit();
   renderSaveTarget();
   renderCreatorBrowser();
 
@@ -2350,6 +2696,7 @@ function renderCreator() {
     return '<details class="playlist-card" data-id="' + p.id + '"' + (keepOpen.has(p.id) ? ' open' : '') + '><summary>' +
       '<span class="pl-grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span>' +
       '<span class="name">' + escapeHtml(p.name) + '</span>' +
+      (plDraft && plDraft.playlistId === p.id ? '<span class="pe-badge">Editing</span>' : plJustSaved === p.id ? '<span class="pe-badge saved">Just saved</span>' : '') +
       '<span class="muted small">' + p.items.length + ' tracks · ' + escapeHtml(p.createdAt ? labelFromIso(p.createdAt) : '') + '</span>' +
       (unmatched ? '<span class="badge-amber">' + unmatched + ' text-only</span>' : '') +
       '<span class="pl-move"><button type="button" class="icon-btn" data-pl="up" aria-label="Move ' + escapeHtml(p.name) + ' up"' + (i === 0 ? ' disabled' : '') + '>' + icon('up') + '</button>' +
@@ -2362,6 +2709,7 @@ function renderCreator() {
       }).join('') + '</ol>' +
       '<div class="muted small" style="margin-bottom:10px">' + escapeHtml(p.origin || '') + '</div>' +
       '<div class="row"><button class="btn btn-indigo btn-sm" data-pq-start="pl:' + p.id + '">' + icon('play') + 'Play</button>' + pqResumeHtml('pl:' + p.id) +
+      '<button class="btn btn-outline btn-sm" data-pl="edit">' + icon('pencil') + (plDraft && plDraft.playlistId === p.id ? 'Continue editing' : 'Edit playlist') + '</button>' +
       '<button class="btn btn-outline btn-sm" data-pl="load">Load into selection</button>' +
       '<button class="btn btn-outline btn-sm" data-pl="copy">Copy text</button>' +
       '<button class="btn btn-soft btn-sm" data-pl="delete" style="color:var(--danger)">Delete</button></div></div></details>';
@@ -2370,23 +2718,24 @@ function renderCreator() {
 }
 
 function savePlaylist() {
-  if (!db.selection.length) return;
+  if (plDraft || !db.selection.length) return;
   const target = $('#pl-target').value;
   if (target) { plAddSelection(target); return; }
   const name = $('#pl-name').value.trim();
   if (!name) { toast('Give the playlist a name first.', 'error'); $('#pl-name').focus(); return; }
   const same = db.playlists.find((p) => plNameKey(p.name) === plNameKey(name));
   if (same) {
-    toast('You already have a playlist called "' + same.name + '". To add these tracks to it, choose it under "Save to". Or type a different name.', 'error');
+    toast('You already have a playlist called "' + same.name + '". To add these tracks to it, choose it under "Save to". To change its songs or order, use Edit playlist on its card. Or type a different name.', 'error');
     $('#pl-name').focus();
     return;
   }
-  plEnsureOrder();
-  db.playlists.unshift({ id: newId('p'), name, createdAt: todayIso(), origin: 'Playlist Creator', items: db.selection.map((id) => ({ trackId: id })) });
-  saveDb();
+  const id = newId('p');
+  if (!plCommit(() => {
+    plEnsureOrder();
+    db.playlists.unshift({ id, name, createdAt: todayIso(), origin: 'Playlist Creator', items: db.selection.map((tid) => ({ trackId: tid })) });
+  })) return;
   $('#pl-name').value = '';
-  renderCreator();
-  renderTable(); renderLive();   // refresh the "In playlists" markers
+  plShowSaved(id, true);
   toast('Saved "' + name + '" (' + db.selection.length + ' tracks)', 'ok');
 }
 
@@ -2405,24 +2754,36 @@ async function copyText(text) {
    Selection
    ========================================================= */
 function toggleSelect(id, on) {
+  if (plDraft) { plDraftTick(id, on); return; }
   const i = db.selection.indexOf(id);
   if (on && i < 0) db.selection.push(id);
   if (!on && i >= 0) db.selection.splice(i, 1);
 }
 
 function renderSelectionUi() {
-  const n = db.selection.length;
+  const n = selCount();
   $('#tc-creator').textContent = n;
-  $('#selbar-text').textContent = n + ' selected';
-  $('#selbar').hidden = !n || currentView === 'creator';
+  $('#selbar-text').textContent = plDraft ? 'Editing: ' + plDraft.name + ' (' + n + ')' : n + ' selected';
+  $('#selbar').hidden = (!n && !plDraft) || currentView === 'creator';
+  document.querySelector('.selbar-add').hidden = !!plDraft;
+  $('#selbar-clear').style.display = plDraft ? 'none' : '';
+  $('#selbar-go').innerHTML = plDraft ? 'Open draft' : '<span class="long">Open Playlist </span>Creator →';
+  document.querySelectorAll('[data-pe-note]').forEach((el) => {
+    el.hidden = !plDraft;
+    el.innerHTML = plDraft ? '<span><b>Editing: ' + escapeHtml(plDraft.name) + '</b><br>Ticked songs are in this draft (' + n + ' track' + (n === 1 ? '' : 's') + '). Tick to add, untick to remove. The saved playlist changes only when you save.</span>' +
+      '<button type="button" class="btn btn-outline btn-sm" data-pe="open">Open draft</button>' : '';
+  });
 }
 
+// Returns whether the selection or the draft was stored.
 function afterSelectionChange() {
-  saveDb();
+  const stored = !canStart() ? false : plDraft ? plDraftStore() : saveDb();   // a draft never touches the library until it is saved
   renderTable();
   renderSelectionUi();
   renderCreator();
   if (currentView === 'live') renderLive();
+  if (plDraft && plPickAsk) plGoPick();
+  return stored;
 }
 
 /* =========================================================
@@ -2543,26 +2904,27 @@ async function saveTrackFromForm(ev) {
     const r = db.youtubeReview && db.youtubeReview.results.find((x) => x.trackId === saved.id);
     if (r) r.outcome = 'cleared';
   }
-  saveDb();
+  if (!saveDb()) return;                       // the form stays open
   closeTrackModal();
   renderAll();
   toast(existing ? (ua ? 'Song updated' : 'Track updated') : (ua ? 'Added "' + song + '" to User Added' : 'Track added'), 'ok');
 }
 
 async function deleteTrack(id) {
+  if (plBusy('delete tracks')) return;
   const t = trackById(id);
   if (!t) return;
   const inPlaylists = db.playlists.filter((p) => p.items.some((i) => i.trackId === id)).length;
   const ok = await confirmDialog('Delete track?',
     t.song + ' – ' + t.artist + '\n' + dateSource(t, true) +
     (inPlaylists ? '\n\nIt appears in ' + inPlaylists + ' saved playlist(s); it will be kept there as text.' : ''), 'Delete');
-  if (!ok) return;
+  if (!ok || !mayStore()) return;
   // Keep playlist entries readable even after the track is gone.
   db.playlists.forEach((p) => p.items.forEach((i) => {
     if (i.trackId === id) { delete i.trackId; i.artist = t.artist; i.song = t.song; }
   }));
   db.tracks = db.tracks.filter((x) => x.id !== id);
-  saveDb();
+  if (!saveDb()) return;
   renderAll();
   toast('Track deleted');
 }
@@ -2586,24 +2948,25 @@ async function restore(file) {
   const ok = await confirmDialog('Replace library?',
     'This replaces the ' + db.tracks.length + ' tracks in this browser with the ' + data.tracks.length +
     ' tracks and ' + (data.playlists || []).length + ' playlists in "' + file.name + '".', 'Replace');
-  if (!ok) return;
+  if (!ok || !mayStore()) return;
   const settings = db.settings; // keep this device's settings
   delete data.exportedAt;
   db = Object.assign(emptyDb(), data, { settings: Object.assign({}, data.settings, settings) });
   dropStaleExports();
   normalizeSources(db);
-  saveDb();
+  if (!saveDb()) return;
   renderAll();
   toast('Library restored: ' + db.tracks.length + ' tracks', 'ok');
 }
 
 async function wipe() {
+  if (plBusy('clear the library')) return;
   const ok = await confirmDialog('Clear entire library?',
     'Deletes all ' + db.tracks.length + ' tracks, ' + db.shows.length + ' shows and ' + db.playlists.length +
     ' playlists from this browser. Download a backup first if you might want them back.', 'Clear library');
-  if (!ok) return;
+  if (!ok || !mayStore()) return;
   db = Object.assign(emptyDb(), { settings: db.settings });
-  saveDb();
+  if (!saveDb()) return;
   renderAll();
   toast('Library cleared');
 }
@@ -2616,7 +2979,7 @@ function renderAll() {
   const ids = new Set(db.tracks.map((t) => t.id));
   const before = db.selection.length;
   db.selection = db.selection.filter((id) => ids.has(id));
-  if (db.selection.length !== before) saveDb();
+  if (db.selection.length !== before && canStore()) saveDb();
   renderFilterOptions();
   renderTable();
   if ($('#dupes-modal').classList.contains('open')) renderDupes();
@@ -2635,7 +2998,7 @@ function switchView(name) {
   if (name === 'live') renderLive();
   if (name === 'creator') renderCreator();
   renderSelectionUi();
-  try { localStorage.setItem(STORE_KEY + '.view', name); } catch (e) { /* ignore */ }
+  storePut(STORE_KEY + '.view', name);
 }
 
 // Fill static icon placeholders.
@@ -2695,10 +3058,10 @@ $('#show-cards').addEventListener('click', (e) => {
   window.scrollTo({ top: $('#view-songs').offsetTop - 12, behavior: 'smooth' });
 });
 
-const clearSel = () => { db.selection = []; afterSelectionChange(); };
+const clearSel = () => { if (plDraft || !mayStart()) return; db.selection = []; afterSelectionChange(); };
 $('#btn-clear-sel').addEventListener('click', clearSel);
 $('#selbar-clear').addEventListener('click', clearSel);
-$('#selbar-go').addEventListener('click', () => { switchView('creator'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+$('#selbar-go').addEventListener('click', () => { if (plDraft) { plShowDraft(); return; } switchView('creator'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
 $('#btn-add').addEventListener('click', () => openTrackModal(null));
 $('#form-source').addEventListener('change', syncTrackFormMode);
@@ -2851,6 +3214,7 @@ function dpCounts(tracks, sources) {
   return out;
 }
 async function dpDeleteGroup(key) {
+  if (plBusy('delete duplicates')) return;
   const g = dupeGroups().find((x) => x.key === key);
   if (!g) return;
   const c = dpChoice(g);
@@ -2867,33 +3231,32 @@ async function dpDeleteGroup(key) {
     (pls.length ? '\n\nPlaylists: ' + pls.map((x) => '"' + x.p.name + '": ' + x.n + ' entr' + (x.n === 1 ? 'y moves' : 'ies move') + ' to the kept row' + (x.hasKeeper ? ' (it already has the kept row, so it will hold it twice)' : '')).join('; ') + '.' : '') +
     '\n\nExports are not changed. You can undo this until you reload the app.';
   const ok = await confirmDialog('Delete ' + del.length + ' of ' + g.rows.length + ' rows?', msg, 'Delete ' + del.length + ' row' + (del.length === 1 ? '' : 's'));
-  if (!ok) return;
+  if (!ok || !mayStore()) return;
   const batch = { tracks: [], items: [] };
   db.playlists.forEach((p) => p.items.forEach((it, index) => {
     if (it.trackId && delIds.has(it.trackId)) { batch.items.push({ playlistId: p.id, index, prev: it.trackId, keeper: keeper.id }); it.trackId = keeper.id; }
   }));
   db.tracks.forEach((t, index) => { if (delIds.has(t.id)) batch.tracks.push({ t, index }); });
   db.tracks = db.tracks.filter((t) => !delIds.has(t.id));
+  if (!saveDb()) return;
   dpUndo.push(batch);
-  membershipCache = null;   // playlist entries moved without changing playlist sizes
   dp.deletedThisRun += del.length;
   delete dp.choice[key];
-  saveDb();
   renderAll();
   toast('Deleted ' + del.length + ' row' + (del.length === 1 ? '' : 's') + ' of "' + keeper.song + '"', 'ok');
 }
 async function dpUndoAll() {
+  if (plBusy('undo duplicate deletions')) return;
   const n = dpUndo.reduce((k, b) => k + b.tracks.length, 0);
   if (!n) return;
-  if (!(await confirmDialog('Undo this review\'s deletions?', 'Puts back the ' + n + ' deleted row' + (n === 1 ? '' : 's') + ' and moves their playlist entries back to them.', 'Undo', true))) return;
+  if (!(await confirmDialog('Undo this review\'s deletions?', 'Puts back the ' + n + ' deleted row' + (n === 1 ? '' : 's') + ' and moves their playlist entries back to them.', 'Undo', true)) || !mayStore()) return;
   for (const b of dpUndo.slice().reverse()) {
     b.items.forEach((x) => { const p = db.playlists.find((q) => q.id === x.playlistId); const it = p && p.items[x.index]; if (it && it.trackId === x.keeper) it.trackId = x.prev; });
     b.tracks.slice().sort((a, c) => a.index - c.index).forEach(({ t, index }) => { if (!trackById(t.id)) db.tracks.splice(Math.min(index, db.tracks.length), 0, t); });
   }
+  if (!saveDb()) return;
   dpUndo = [];
-  membershipCache = null;
   if (dp) dp.deletedThisRun = 0;
-  saveDb();
   renderAll();
   toast('Put back ' + n + ' row' + (n === 1 ? '' : 's'), 'ok');
 }
@@ -2981,8 +3344,7 @@ async function arSpotify(name) {
 async function arYouTube(name) {
   const params = new URLSearchParams({ part: 'snippet', type: 'channel', maxResults: '10', q: name, key: db.settings.youtubeApiKey });
   const res = await fetch(YT_SEARCH_URL + '?' + params, { referrerPolicy: 'no-referrer-when-downgrade' });
-  ytAddUnits(AR_YT_UNITS);
-  saveDb();
+  if (canStore()) { ytAddUnits(AR_YT_UNITS); saveDb(); }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error((data.error && data.error.message) || ('HTTP ' + res.status));
   const k = arKey(name);
@@ -3070,8 +3432,10 @@ drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove
 
 $('#builder-list').addEventListener('click', (e) => {
   const btn = e.target.closest('[data-op]');
+  if (btn && plDraft) { plDraftRow(btn.closest('li').dataset.rk, btn.dataset.op); return; }
   const li = e.target.closest('li[data-id]');
   if (!btn || !li) return;
+  if (!mayStart()) return;
   const op = btn.dataset.op;
   const i = db.selection.indexOf(li.dataset.id);
   if (op === 'remove') db.selection.splice(i, 1);
@@ -3097,17 +3461,23 @@ $('#saved-playlists').addEventListener('click', async (e) => {
     if (again && !again.disabled) again.focus(); else { const other = document.querySelector('.playlist-card[data-id="' + CSS.escape(p.id) + '"] [data-pl]:not([disabled])'); if (other) other.focus(); }
     return;
   }
+  if (act === 'edit') { plStartEdit(p.id); return; }
   if (act === 'load') {
+    if (!(await plLeave()) || !mayStart()) return;
     db.selection = p.items.map((i) => i.trackId).filter((id) => id && trackById(id));
-    afterSelectionChange();
+    if (!afterSelectionChange()) return;
     $('#pl-name').value = p.name;
     toast('Loaded ' + db.selection.length + ' tracks into the selection' + (p.items.length > db.selection.length ? ' (text-only entries skipped)' : ''));
   }
   if (act === 'copy') copyText(p.items.map((i) => { const l = itemLabel(i); return l.artist + ' - ' + l.song; }).join('\n'));
   if (act === 'delete') {
-    if (await confirmDialog('Delete playlist?', '"' + p.name + '" (' + p.items.length + ' tracks). The tracks stay in your library.', 'Delete')) {
+    if (!mayStart()) return;
+    if (await confirmDialog('Delete playlist?', '"' + p.name + '" (' + p.items.length + ' tracks). The tracks stay in your library.' +
+      (plDraft && plDraft.playlistId === p.id ? '\n\nYou are editing this playlist. Your draft is discarded too.' : ''), 'Delete') && mayStore()) {
       db.playlists = db.playlists.filter((x) => x.id !== p.id);
-      saveDb(); renderCreator(); renderTable(); renderLive();
+      if (!saveDb()) return;                   // the playlist and the draft are both kept
+      if (plDraft && plDraft.playlistId === p.id) plEnd();
+      renderCreator(); renderTable(); renderLive(); renderSelectionUi();
     }
   }
 });
@@ -3127,6 +3497,257 @@ function plEnsureOrder() {
   db.playlists = db.playlists.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   db.playlistOrder = 'manual';
 }
+/* ---------- Editing a saved playlist ----------
+   The draft holds its own copies of the playlist's entries, each with a row key, so notes, text-only
+   entries and repeats keep their identity. It belongs to the browser tab it was started in: it is kept in
+   sessionStorage (PL_DRAFT_KEY), which survives a reload and which other tabs cannot see, replace or
+   clear. It is never part of db, so it is not synced, backed up or restored, and db.selection is left
+   alone meanwhile. Saving replaces only that playlist's items, found by ID, and only if they are still
+   the ones the draft started from: a sync, a restore or an earlier session may have changed them. */
+const PL_DRAFT_KEY = STORE_KEY + '.plDraft';
+var plJustSaved = '';              // card marked "Just saved" until the next save or reload
+var plPick = new Set(), plPickAsk = false;   // repeated songs that were unticked: choose the copy in the draft
+var plNewName = '';                // typed name for "Save as new"
+const plClone = (x) => JSON.parse(JSON.stringify(x));
+const plSig = (p) => JSON.stringify([p.name, p.items]);
+const plDraftItems = () => plDraft.rows.map((r) => r.item);
+const plDirty = () => !!plDraft && JSON.stringify(plDraftItems()) !== JSON.stringify(plDraft.baseItems);
+
+// What the Current selection panel shows: the draft's rows while editing, otherwise the ordinary selection.
+function selRows() {
+  if (!plDraft) return db.selection.map(trackById).filter(Boolean).map((t) => ({ t }));
+  return plDraft.rows.map((r) => ({ k: r.k, t: (r.item.trackId && trackById(r.item.trackId)) || null, artist: r.artist, song: r.song, note: r.item.note || '' }));
+}
+function selIds() { return plDraft ? plDraftItems().map((i) => i.trackId).filter(Boolean) : db.selection; }
+function selCount() { return plDraft ? plDraft.rows.length : db.selection.length; }
+
+// Returns whether the draft was kept. Only the writing tab changes it.
+function plDraftStore() {
+  if (!canStore()) return refuse();
+  try { sessionStorage.setItem(PL_DRAFT_KEY, JSON.stringify(plDraft)); return true; }
+  catch (e) { toast('This browser could not keep the draft. It is lost if you reload before saving: ' + e.message, 'error'); return false; }
+}
+function plDraftLoad() {
+  let d = null;
+  try { d = JSON.parse(sessionStorage.getItem(PL_DRAFT_KEY) || 'null'); } catch (e) { d = null; }
+  if (!d || !d.playlistId || !Array.isArray(d.rows) || !Array.isArray(d.baseItems) || !Array.isArray(d.removed)) return;
+  plDraft = d;
+}
+function plRow(item) {
+  const l = itemLabel(item);
+  return { k: 'r' + (++plDraft.seq), item, artist: l.artist || '', song: l.song || '' };
+}
+function plBegin(p) {
+  plDraft = { playlistId: p.id, name: p.name, base: plSig(p), baseItems: plClone(p.items), rows: [], removed: [], seq: 0 };
+  plDraft.rows = plClone(p.items).map(plRow);
+  plPick.clear(); plPickAsk = false; plNewName = '';
+  plDraftStore();
+}
+function plEnd() {
+  if (!canStore()) return;                     // a draft is never dropped by a tab that cannot save
+  plDraft = null;
+  plPick.clear(); plPickAsk = false; plNewName = '';
+  try { sessionStorage.removeItem(PL_DRAFT_KEY); } catch (e) { /* storage unavailable */ }
+}
+function plRefresh() { renderTable(); renderLive(); renderCreator(); renderSelectionUi(); }
+function plBusy(what) {
+  if (!plDraft) return false;
+  toast('You are editing "' + plDraft.name + '". Save it or stop editing first, then ' + what + '.', 'error');
+  return true;
+}
+
+function plTargetIn(lib) {
+  const p = ((lib && lib.playlists) || []).find((x) => x.id === plDraft.playlistId);
+  return !p ? 'missing' : plSig(p) !== plDraft.base ? 'changed' : 'ok';
+}
+const plTargetState = () => plTargetIn(db);
+
+async function plStartEdit(id) {
+  if (plDraft && plDraft.playlistId === id) { plShowDraft(); return; }
+  if (!(await plLeave())) return;
+  if (!stillMine()) return;
+  const p = db.playlists.find((x) => x.id === id);
+  if (!p) { toast('That playlist is no longer in your library.', 'error'); plRefresh(); return; }
+  plBegin(p);
+  plRefresh();
+  plShowDraft();
+}
+// Ends editing. With unsaved changes it asks first; returns false when you keep editing.
+async function plLeave() {
+  if (!plDraft) return true;
+  if (plDirty() && !(await confirmDialog('Discard unsaved changes?', 'Your changes to "' + plDraft.name + '" are not saved. The saved playlist stays as it is.', 'Discard changes', false, 'Keep editing'))) return false;
+  if (!mayStore()) return false;
+  plEnd();
+  plRefresh();
+  return true;
+}
+async function plRevert() {
+  if (!plDirty()) return;
+  if (!(await confirmDialog('Revert the draft?', 'Puts "' + plDraft.name + '" back as it was when you started editing. You stay in edit mode.', 'Revert', false, 'Keep changes')) || !plDraft || !mayStore()) return;
+  plDraft.removed = [];
+  plDraft.rows = plClone(plDraft.baseItems).map(plRow);
+  plPick.clear();
+  plDraftStore();
+  plRefresh();
+}
+
+// Song Explorer, Live Sessions and Find tracks ticks, while editing.
+function plDraftTick(id, on) {
+  const d = plDraft, at = d.rows.map((r, i) => (r.item.trackId === id ? i : -1)).filter((i) => i >= 0);
+  if (on) {
+    if (at.length) return;
+    const j = d.removed.map((x) => x.row.item.trackId).lastIndexOf(id);   // ticked again: the original entry, note and place
+    if (j >= 0) { const [x] = d.removed.splice(j, 1); d.rows.splice(Math.min(x.at, d.rows.length), 0, x.row); }
+    else d.rows.push(plRow({ trackId: id }));
+  } else if (at.length === 1) plDraftDrop(at[0]);
+  else if (at.length > 1) { plPick.add(id); plPickAsk = true; }          // never guess which copy
+}
+function plDraftDrop(i) {
+  const [row] = plDraft.rows.splice(i, 1);
+  plDraft.removed.push({ row, at: i });
+  plPick.delete(row.item.trackId);
+}
+function plDraftRow(k, op) {
+  const rows = plDraft.rows, i = rows.findIndex((r) => r.k === k);
+  if (i < 0) return;
+  if (op === 'remove') plDraftDrop(i);
+  if (op === 'up' && i > 0) [rows[i - 1], rows[i]] = [rows[i], rows[i - 1]];
+  if (op === 'down' && i < rows.length - 1) [rows[i + 1], rows[i]] = [rows[i], rows[i + 1]];
+  afterSelectionChange();
+}
+function plGoPick() {
+  plPickAsk = false;
+  switchView('creator');
+  const li = document.querySelector('#builder-list li.pe-pick');
+  if (li) li.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  toast('That song is in this playlist more than once. Remove the copy you want from the highlighted rows.');
+}
+function plShowDraft() {
+  if (currentView !== 'creator') switchView('creator');
+  $('#pe-bar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// The edit bar above the draft, the Save button below it, and what is switched off meanwhile.
+function renderPlEdit() {
+  const on = !!plDraft, bar = $('#pe-bar'), foot = $('#pe-foot');
+  bar.hidden = foot.hidden = !on;
+  $('#pl-save-row').style.display = on ? 'none' : '';
+  $('#btn-clear-sel').style.display = on ? 'none' : '';
+  ['#btn-sp-export', '#btn-yt-export'].forEach((s) => { $(s).disabled = on; $(s).title = on ? 'Save your changes or stop editing to export' : ''; });
+  if (!on) { bar.innerHTML = foot.innerHTML = ''; return; }
+  const name = escapeHtml(plDraft.name), dirty = plDirty(), empty = !plDraft.rows.length, state = plTargetState();
+  const save = '<button type="button" class="btn btn-indigo" data-pe="save"' + (dirty && !empty && state === 'ok' ? '' : ' disabled') + '>Save changes to "' + name + '"</button>';
+  const twice = [...plPick].map(trackById).filter(Boolean).map((t) => '"' + escapeHtml(t.song) + '"').join(', ');
+  const typing = document.activeElement && document.activeElement.id === 'pe-newname';
+  bar.innerHTML = '<div class="pe-title">Editing: ' + name + '</div>' +
+    '<div class="pe-state' + (dirty ? ' dirty' : '') + '" role="status">' + (dirty ? 'Unsaved changes' : 'No changes yet') + '</div>' +
+    (state === 'ok'
+      ? '<p>Remove or reorder rows here. Ticks in Song Explorer, Live Sessions and Find tracks add to or remove from this draft. The saved playlist changes only when you save.</p>' +
+        (twice ? '<p class="pe-warn">In this playlist more than once: ' + twice + '. Remove the copy you want from the highlighted rows.</p>' : '') +
+        (empty ? '<p class="pe-warn">A playlist needs at least one song, so this can\'t be saved. To delete the playlist itself, use Delete on its card.</p>' : '') +
+        '<div class="row">' + save + '<button type="button" class="btn btn-outline btn-sm" data-pe="revert"' + (dirty ? '' : ' disabled') + '>Revert</button>' +
+        '<button type="button" class="btn btn-soft btn-sm" data-pe="stop">Stop editing</button></div>'
+      : '<p class="pe-warn">' + (state === 'missing' ? 'This playlist is no longer in your library, so there is nothing to save to.' : 'This playlist was changed somewhere else after you started editing, so your draft can\'t be saved over it.') +
+        ' Your draft is kept.</p>' +
+        '<div class="row"><input type="text" id="pe-newname" placeholder="Name for a new playlist" aria-label="Name for a new playlist" value="' + escapeHtml(plNewName) + '">' +
+        '<button type="button" class="btn btn-indigo btn-sm" data-pe="saveas"' + (empty ? ' disabled' : '') + '>Save as new</button></div>' +
+        '<div class="row">' + (state === 'changed' ? '<button type="button" class="btn btn-outline btn-sm" data-pe="latest">Load the latest version</button>' : '') +
+        '<button type="button" class="btn btn-soft btn-sm" data-pe="stop">Discard draft</button></div>');
+  foot.innerHTML = state === 'ok' && plDraft.rows.length > 4 ? save : '';
+  if (typing && $('#pe-newname')) { const el = $('#pe-newname'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+}
+
+// Changes the playlists and stores the library. If it could not be stored, everything is put back.
+function plCommit(change) {
+  const whole = db;
+  const was = { playlists: db.playlists, items: db.playlists.map((p) => [p, p.items.slice()]), order: db.playlistOrder, selection: db.selection };
+  db.playlists = db.playlists.slice();
+  if (change() === false) { db.playlists = was.playlists; return true; }
+  if (saveDb(true)) return true;
+  if (db !== whole) { plRefresh(); return false; }   // this tab lost write access and is already back at its saved library
+  db.playlists = was.playlists;
+  was.items.forEach(([p, items]) => { p.items = items; });
+  db.selection = was.selection;
+  if (was.order === undefined) delete db.playlistOrder; else db.playlistOrder = was.order;
+  libNumCache = dupeCache = membershipCache = null;
+  plRefresh();
+  return false;
+}
+// After a save: every list and marker, then the saved card (opened for a new playlist).
+function plShowSaved(id, open) {
+  plJustSaved = id;
+  plRefresh();
+  const card = document.querySelector('.playlist-card[data-id="' + CSS.escape(id) + '"]');
+  if (!card) return;
+  if (open) card.open = true;
+  if (currentView !== 'creator') return;
+  const r = card.getBoundingClientRect();
+  if (r.top < 0 || r.top > window.innerHeight - 160) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  card.classList.add('flash');
+  setTimeout(() => card.classList.remove('flash'), 2400);
+}
+// Draft entries for saving. A song whose library row is gone is kept as text, like the app does elsewhere;
+// with keep, entries the playlist already had stay exactly as they were.
+function plOutItems(keep) {
+  const had = new Set(plDraft.baseItems.map((i) => i.trackId).filter(Boolean));
+  return plDraft.rows.map((r) => {
+    const item = plClone(r.item);
+    if (!item.trackId || trackById(item.trackId) || (keep && had.has(item.trackId))) return item;
+    delete item.trackId;
+    return Object.assign(item, { artist: r.artist, song: r.song });
+  });
+}
+// Saves the draft into its playlist. Storage is read once: the playlist is compared in exactly the stored library
+// that this save is built on. If that library is not this tab's own, an older build wrote it and nothing is saved.
+function plSaveEdit() {
+  if (!plDraft || !plDirty() || !plDraft.rows.length) return false;
+  let raw, lib;
+  try { raw = localStorage.getItem(STORE_KEY); lib = JSON.parse(raw || 'null'); }
+  catch (e) { toast('Nothing was changed: the stored library could not be read. ' + e.message, 'error'); return false; }
+  if (raw !== dbRaw) return writerLost();      // the draft is kept
+  if (plTargetIn(lib) !== 'ok' || plTargetState() !== 'ok') {
+    renderCreator();
+    plShowDraft();
+    toast('Not saved: "' + plDraft.name + '" was changed or deleted after you started editing. Your draft is kept.', 'error');
+    return false;
+  }
+  const p = db.playlists.find((x) => x.id === plDraft.playlistId), items = plOutItems(true);
+  if (!plCommit(() => { p.items = items; })) return false;
+  plEnd();
+  plShowSaved(p.id, false);
+  toast('Saved changes to "' + p.name + '" (' + p.items.length + ' track' + (p.items.length === 1 ? '' : 's') + ')', 'ok');
+  return true;
+}
+function plSaveAsNew() {
+  if (!plDraft || !plDraft.rows.length) return false;
+  const name = $('#pe-newname').value.trim();
+  if (!name) { toast('Give the new playlist a name first.', 'error'); $('#pe-newname').focus(); return false; }
+  if (db.playlists.some((p) => plNameKey(p.name) === plNameKey(name))) {
+    toast('You already have a playlist called "' + name + '". Type a different name.', 'error');
+    $('#pe-newname').focus();
+    return false;
+  }
+  const id = newId('p'), items = plOutItems(false);
+  if (!plCommit(() => { plEnsureOrder(); db.playlists.unshift({ id, name, createdAt: todayIso(), origin: 'Playlist Creator', items }); })) return false;
+  plEnd();
+  plShowSaved(id, true);
+  toast('Saved "' + name + '" (' + items.length + ' track' + (items.length === 1 ? '' : 's') + ')', 'ok');
+  return true;
+}
+async function plLoadLatest() {
+  if (plDirty() && !(await confirmDialog('Load the latest version?', 'Your draft of "' + plDraft.name + '" is discarded and you start again from the playlist as it is now.', 'Load latest', false, 'Keep draft'))) return;
+  if (!plDraft) return;
+  if (!stillMine()) return;
+  const p = db.playlists.find((x) => x.id === plDraft.playlistId);
+  if (p) plBegin(p); else toast('That playlist is no longer in your library. Your draft is kept.', 'error');
+  plRefresh();
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pe]');
+  if (!b || b.disabled) return;
+  ({ save: plSaveEdit, revert: plRevert, stop: plLeave, saveas: plSaveAsNew, latest: plLoadLatest, open: plShowDraft })[b.dataset.pe]();
+});
+$('#pe-bar').addEventListener('input', (e) => { if (e.target.id === 'pe-newname') plNewName = e.target.value; });
 // Names that differ only by case or spacing are the same name.
 const plNameKey = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
 // Adds library tracks to a saved playlist, at the end, in the order given. A track is skipped when the
@@ -3160,8 +3781,8 @@ function plAddSummary(p, r) {
 // From the selection bar (fromBar): songs already in the playlist are asked about instead of skipped,
 // and the checks are cleared after a successful add. Playlist Creator's "Save to" keeps skipping them.
 async function plAddSelection(id, fromBar) {
-  const p = db.playlists.find((x) => x.id === id);
-  if (!p || !db.selection.length) return;
+  let p = db.playlists.find((x) => x.id === id);
+  if (plDraft || !p || !db.selection.length) return;
   let allow = null;
   if (fromBar) {
     const inIt = new Set(p.items.map((i) => i.trackId).filter(Boolean));
@@ -3172,15 +3793,19 @@ async function plAddSelection(id, fromBar) {
         : 'These ' + dupes.length + ' songs are already in "' + p.name + '":\n' + dupes.slice(0, 12).map((t) => '• ' + t.song + ' – ' + t.artist).join('\n') +
           (dupes.length > 12 ? '\n…and ' + (dupes.length - 12) + ' more' : '') + '\n\nAdd another copy of each anyway?';
       const yes = await confirmDialog('Already in this playlist', msg, 'Add anyway', true, 'Skip');
+      if (!mayStore()) return;
       if (yes) allow = new Set(dupes.map((t) => t.id));
+      p = db.playlists.find((x) => x.id === id);   // a sync may have replaced the library while you were asked
+      if (!p) { toast('That playlist is no longer in your library. Nothing was added.', 'error'); return; }
     }
   }
-  const r = plAddTracks(p, db.selection, allow);
-  if (r.added) {
-    if (fromBar) db.selection = [];
-    saveDb(); renderCreator(); renderTable(); renderLive();
-    if (fromBar) renderSelectionUi();
-  }
+  let r = null;
+  if (!plCommit(() => {
+    r = plAddTracks(p, db.selection, allow);
+    if (r.added && fromBar) db.selection = [];
+    return r.added > 0;
+  })) return;
+  if (r.added) plShowSaved(p.id, false);
   toast(plAddSummary(p, r), r.added ? 'ok' : '');
 }
 function plMove(id, to) {
@@ -3188,7 +3813,8 @@ function plMove(id, to) {
   if (i < 0 || to < 0 || to >= db.playlists.length || to === i) return;
   const [p] = db.playlists.splice(i, 1);
   db.playlists.splice(to, 0, p);
-  saveDb(); renderCreator(); renderTable(); renderLive();
+  if (!saveDb()) return;
+  renderCreator(); renderTable(); renderLive();
 }
 function renderSaveTarget() {
   const sel = $('#pl-target');
@@ -3285,12 +3911,12 @@ function renderCreatorBrowser() {
   if (!$('#ct-box').open) return;
   ctFilterOptions();
   const f = ctFilters();
-  const sel = new Set(db.selection);
+  const sel = new Set(selIds());
   const list = db.tracks.filter((t) => (!f.source || t.source === f.source) && passesFilters(t, f))
     .sort((a, b) => b.showDate.localeCompare(a.showDate) || String(a.airTime || '').localeCompare(String(b.airTime || '')) || (a.position || 0) - (b.position || 0));
   const shown = list.slice(0, ctLimit);
   const ticked = list.filter((t) => sel.has(t.id)).length;
-  $('#ct-summary').textContent = list.length + ' track' + (list.length === 1 ? '' : 's') + ' found' + (ticked ? ' · ' + ticked + ' in your selection' : '');
+  $('#ct-summary').textContent = list.length + ' track' + (list.length === 1 ? '' : 's') + ' found' + (ticked ? ' · ' + ticked + (plDraft ? ' in this draft' : ' in your selection') : '');
   $('#ct-list').innerHTML = shown.map((t) =>
     '<li data-id="' + t.id + '"' + (membershipFor(t.id).length ? ' class="pl-member"' : '') + '><label><input type="checkbox" class="ct-check"' + (sel.has(t.id) ? ' checked' : '') +
     ' aria-label="Select ' + escapeHtml(t.song + ' by ' + t.artist) + '"><span class="t"><b>' + escapeHtml(t.song) + '</b> · ' + escapeHtml(t.artist) +
@@ -3314,7 +3940,7 @@ $('#ct-list').addEventListener('change', (e) => {
   try { const v = localStorage.getItem(CT_OPEN_KEY); if (v === '0') $('#ct-box').open = false; } catch (e) { /* storage blocked */ }
 })();
 $('#ct-box').addEventListener('toggle', () => {
-  try { localStorage.setItem(CT_OPEN_KEY, $('#ct-box').open ? '1' : '0'); } catch (e) { /* storage blocked */ }
+  storePut(CT_OPEN_KEY, $('#ct-box').open ? '1' : '0');
   renderCreatorBrowser();
 });
 
@@ -3654,6 +4280,7 @@ async function spRateWaitUi(secs) {
 
 async function spRunBulk(resumeIds) {
   if (!spGetToken()) { toast('Connect Spotify first.', 'error'); return; }
+  if (syncBusy) { toast('A sync is running. Try again when it is done.', 'error'); return; }   // it may replace the library
   const verified = spVerifiedMap();
   let pending;
   if (resumeIds && db.spotifyReview) {
@@ -3680,6 +4307,7 @@ async function spRunBulk(resumeIds) {
     });
   };
   syncHold(true);
+  let ok = true;                               // false once a save was refused or failed: the run stops there
   spBulk = { running: true, cancel: false, done: 0, total: groups.size, current: '', wait: 0, stopReason: '' };
   spRateWait = spRateWaitUi;
   renderResolve();
@@ -3693,9 +4321,10 @@ async function spRunBulk(resumeIds) {
       groups.delete(k);
       spBulk.done++;
     }
-    saveDb();
+    ok = saveDb();
     // 2. One Spotify search per remaining unique song.
     for (const [, ts] of groups) {
+      if (!ok) break;
       if (spBulk.cancel) { spBulk.stopReason = 'stopped'; break; }
       if (!spGetToken()) { spBulk.stopReason = 'signin'; break; }
       const ids = ts.map((x) => x.id);
@@ -3718,6 +4347,7 @@ async function spRunBulk(resumeIds) {
           const r = spEvaluate({ artist: t.song, song: t.artist, type: t.type }, await spSearch('track:' + spQueryClean(t.artist) + ' artist:' + spQueryClean(t.song)));
           if (r) swapped = r;
         }
+        if (!canStore()) { ok = false; break; }   // write access was lost while searching
         if (best && best.confident) {
           applyTo(ids, spCandidate(best.item), 'auto');
         } else if (best) {
@@ -3737,19 +4367,20 @@ async function spRunBulk(resumeIds) {
         markDone(ids);
       }
       spBulk.done++;
-      saveDb();
+      ok = saveDb();
+      if (!ok) break;
       await sleep(SP_PAUSE_MS);
     }
   } finally {
     spRateWait = null;
     spBulk.running = false;
     rv.stopReason = spBulk.stopReason;
-    saveDb();
+    if (ok) ok = saveDb();
     syncHold(false);
     renderAll();
     renderResolve();
   }
-  if (!spBulk.stopReason && rv.withYouTube && db.settings.youtubeApiKey && ytScopeTracks().length) {
+  if (ok && canStart() && !spBulk.stopReason && rv.withYouTube && db.settings.youtubeApiKey && ytScopeTracks().length) {
     resolveMode = 'youtube';
     ytRun();
   }
@@ -3944,6 +4575,7 @@ $('#resolve-body').addEventListener('click', (e) => {
   const r = db.spotifyReview.results.find((x) => x.trackId === holder.dataset.track);
   const t = trackById(holder.dataset.track);
   if (!r || !t) return;
+  if (!mayStart()) return;
   const ids = [r.trackId].concat(r.alsoIds || []);
   if (act === 'approve') { spStillPending(ids).forEach((x) => spApplyMatch(x, r.cand, 'approved')); r.outcome = 'approved'; }
   if (act === 'skip') r.outcome = 'skipped';
@@ -3960,6 +4592,7 @@ $('#resolve-body').addEventListener('click', (e) => {
 let spLastExport = null;
 
 function openSpExport() {
+  if (plBusy('export')) return;
   const sel = db.selection.map(trackById).filter(Boolean);
   if (!sel.length) { toast('Select some tracks for the Playlist Creator first.', 'error'); return; }
   spLastExport = null;
@@ -3972,6 +4605,7 @@ function renderSpExport(status) {
   if (spLastExport) {
     const x = spLastExport;
     body.innerHTML = '<div class="report"><b class="ok">Playlist created</b><ul>' +
+      (x.kept === false ? '<li style="color:var(--danger)">This playlist exists online, but this app could not record it in your library.</li>' : '') +
       '<li><a href="' + escapeHtml(x.url) + '" target="_blank" rel="noopener noreferrer"><b>' + escapeHtml(x.name) + '</b> ↗</a> ' +
         (x.isPrivate ? '(private)' : '<span style="color:var(--amber)">(Spotify made it public: open it in Spotify and choose ··· → Make private)</span>') + '</li>' +
       '<li>Tracks added: <b>' + x.added + '</b>' + (x.total !== null ? ' · Spotify reports <b>' + x.total + '</b> tracks in the playlist' : '') + '</li>' +
@@ -4000,6 +4634,7 @@ function renderSpExport(status) {
 }
 
 async function spExport() {
+  if (plBusy('export')) return;
   const name = ($('#spx-name').value || '').trim();
   if (!name) { toast('Give the playlist a name.', 'error'); return; }
   const sel = db.selection.map(trackById).filter(Boolean);
@@ -4008,6 +4643,7 @@ async function spExport() {
   $('#spx-go').disabled = true;
   try {
     const me = await spApi('/me');
+    if (!mayStore() || !stillMine()) { renderSpExport(); return; }   // before anything is created on Spotify
     const payload = JSON.stringify({ name, public: false, description: 'Created with World Cafe Vault' });
     let pl;
     try {
@@ -4036,9 +4672,9 @@ async function spExport() {
     spLastExport = { id: pl.id, name, url: (pl.external_urls && pl.external_urls.spotify) || 'https://open.spotify.com/playlist/' + pl.id, added: uris.length, total, skipped, removed: false, isPrivate };
     db.spotifyExports = (db.spotifyExports || []).concat({ id: pl.id, name, url: spLastExport.url, added: uris.length, at: new Date().toISOString(),
       trackIds: direct.map((t) => t.id), fromPlaylistId: savedPlaylistMatching(sel.map((t) => t.id)) });
-    saveDb();
+    const kept = spLastExport.kept = saveDb();
     renderSpExport(); renderTable(); renderLive();
-    toast('Created "' + name + '" with ' + uris.length + ' tracks', 'ok');
+    if (kept) toast('Created "' + name + '" with ' + uris.length + ' tracks', 'ok');
   } catch (e) {
     renderSpExport('<span style="color:var(--danger)">Export failed: ' + escapeHtml(e.message) + '</span>');
   }
@@ -4057,14 +4693,14 @@ async function spMakePrivate(id) {
 async function spRemoveExport() {
   const x = spLastExport;
   if (!x) return;
-  if (!(await confirmDialog('Remove playlist from Spotify?', '"' + x.name + '" will be removed from your Spotify library.', 'Remove'))) return;
+  if (!(await confirmDialog('Remove playlist from Spotify?', '"' + x.name + '" will be removed from your Spotify library.', 'Remove')) || !stillMine()) return;
   try {
     await spApi('/playlists/' + x.id + '/followers', { method: 'DELETE' });
     x.removed = true;
     db.spotifyExports = (db.spotifyExports || []).filter((p) => p.id !== x.id);
-    saveDb();
+    const kept = saveDb();
     renderSpExport(); renderTable(); renderLive();
-    toast('Removed "' + x.name + '" from Spotify', 'ok');
+    if (kept) toast('Removed "' + x.name + '" from Spotify', 'ok');
   } catch (e) { toast('Could not remove it: ' + e.message, 'error'); }
 }
 
@@ -4089,14 +4725,16 @@ function openConnections() {
 $('#sp-client-id').addEventListener('change', (e) => {
   const v = e.target.value.trim();
   if (v && !/^[0-9a-f]{32}$/i.test(v)) { toast('That does not look like a Spotify Client ID (32 letters/numbers).', 'error'); return; }
+  if (!mayStart()) return;
   db.settings.spotifyClientId = v;
-  saveDb();
+  if (!saveDb()) return;
   renderSpotifyStatus();
   if (v) toast('Client ID saved in this browser', 'ok');
 });
 $('#sp-connect').addEventListener('click', () => {
+  if (!mayStart()) return;
   const v = $('#sp-client-id').value.trim();
-  if (v !== (db.settings.spotifyClientId || '') && /^[0-9a-f]{32}$/i.test(v)) { db.settings.spotifyClientId = v; saveDb(); }
+  if (v !== (db.settings.spotifyClientId || '') && /^[0-9a-f]{32}$/i.test(v)) { db.settings.spotifyClientId = v; if (!saveDb()) return; }
   spConnect();
 });
 $('#sp-disconnect').addEventListener('click', () => { spSetToken(null); renderSpotifyStatus(); toast('Disconnected from Spotify'); });
@@ -4130,7 +4768,7 @@ function pacificDay() { return new Date().toLocaleDateString('en-CA', { timeZone
 // Usage is tracked in quota units: search.list = 100, videos.list (length check) = 1, daily limit 10,000.
 const YT_DAILY_UNITS = 10000;
 function ytUnitsToday() { const u = db.settings.ytUsage; return u && u.day === pacificDay() ? (u.units ?? (u.count || 0) * 100) : 0; }
-function ytAddUnits(n) { db.settings.ytUsage = { day: pacificDay(), units: ytUnitsToday() + n }; }
+function ytAddUnits(n) { if (canStore()) db.settings.ytUsage = { day: pacificDay(), units: ytUnitsToday() + n }; }
 function ytUsedToday() { return Math.round(ytUnitsToday() / 100); }
 function ytSearchesLeft() { return Math.max(0, Math.floor((YT_DAILY_UNITS - ytUnitsToday()) / 100)); }
 function ytCountSearch() { ytAddUnits(100); }
@@ -4320,6 +4958,7 @@ async function ytAddDurations(items) {
 
 async function ytRun(ids) {
   if (!db.settings.youtubeApiKey) { toast('Save your YouTube API key first.', 'error'); return; }
+  if (syncBusy) { toast('A sync is running. Try again when it is done.', 'error'); return; }   // it may replace the library
   const list = ids ? ids.map(trackById).filter((t) => t && !ytVideoId(t.youtubeUrl) && !t.youtubeManual) : ytScopeTracks();
   if (!list.length) { toast('No tracks without a direct YouTube link in this view.'); return; }
   const resuming = !!ids && db.youtubeReview;
@@ -4330,6 +4969,7 @@ async function ytRun(ids) {
   rv.remaining = list.map((t) => t.id);
   ytState = { running: true, cancel: false, index: 0, total: list.length, current: '', stopReason: '' };
   syncHold(true);
+  let ok = true;                               // false once a save was refused or failed: the run stops there
   renderResolve();
   for (let i = 0; i < list.length; i++) {
     if (ytState.cancel) { ytState.stopReason = 'Stopped by you.'; break; }
@@ -4343,6 +4983,7 @@ async function ytRun(ids) {
     try {
       const q = spQueryClean(t.artist) + ' ' + spQueryClean(t.song.replace(/\s*[\(\[][^\)\]]*live[^\)\]]*[\)\]]/i, ''));
       const best = ytEvaluate(t, await ytAddDurations(await ytSearch(q)));
+      if (!canStore()) { ok = false; break; }  // write access was lost while searching
       rv.results = rv.results.filter((r) => r.trackId !== t.id);
       if (best && best.confident) { ytApplyMatch(t, best.cand, 'auto'); rv.results.push({ trackId: t.id, outcome: 'auto', cand: best.cand, reasons: [] }); }
       else if (best) rv.results.push({ trackId: t.id, outcome: 'review', cand: best.cand, reasons: best.reasons });
@@ -4356,17 +4997,19 @@ async function ytRun(ids) {
       } else {
         rv.results.push({ trackId: t.id, outcome: 'error', error: e.message });
         rv.remaining = rv.remaining.filter((x) => x !== t.id);
-        saveDb();
+        ok = saveDb();
+        if (!ok) break;
         await sleep(YT_PAUSE_MS);
         continue;
       }
       break;
     }
-    saveDb();
+    ok = saveDb();
+    if (!ok) break;
     await sleep(YT_PAUSE_MS);
   }
   ytState.running = false;
-  saveDb();
+  if (ok) saveDb();
   syncHold(false);
   renderAll();
   renderResolve();
@@ -4749,6 +5392,7 @@ function mlNextAfter(S, id) {
   const rest = order.slice(i + 1).concat(order.slice(0, Math.max(0, i)));
   return rest.find((x) => { const t = trackById(x); return t && mlNeedsLink(S, t); }) || null;
 }
+let mlSaid = [];   // what to say once the change is stored
 function mlEditAction(S, act, t) {
   if (act === 'edit') { mlOpenEdit(S, t.id); return 'focus'; }
   if (act === 'e-cancel') { S.edit.trackId = null; return; }
@@ -4759,15 +5403,15 @@ function mlEditAction(S, act, t) {
     const p = S.edit.parsed;
     if (!p || !p.id) return;
     targets.forEach((x) => mlSetManual(S, x, 'link', p.id));
-    toast('Saved' + (targets.length > 1 ? ' for ' + targets.length + ' plays' : '') + ': set by you', 'ok');
+    mlSaid.push(['Saved' + (targets.length > 1 ? ' for ' + targets.length + ' plays' : '') + ': set by you', 'ok']);
     const next = act === 'e-next' ? mlNextAfter(S, t.id) : null;
     if (next) { mlOpenEdit(S, next); return 'focus'; }
     S.edit.trackId = null;
-    if (act === 'e-next') toast('No more tracks need a link here.');
+    if (act === 'e-next') mlSaid.push(['No more tracks need a link here.']);
     return;
   }
-  if (act === 'e-none') { targets.forEach((x) => mlSetManual(S, x, 'none')); S.edit.trackId = null; toast('Marked: no ' + S.name + ' version (set by you)', 'ok'); return; }
-  if (act === 'e-clear' || act === 'm-reset') { mlResetAuto(S, t); S.edit.trackId = null; toast('Back to automatic: the next run may search this track.'); return; }
+  if (act === 'e-none') { targets.forEach((x) => mlSetManual(S, x, 'none')); S.edit.trackId = null; mlSaid.push(['Marked: no ' + S.name + ' version (set by you)', 'ok']); return; }
+  if (act === 'e-clear' || act === 'm-reset') { mlResetAuto(S, t); S.edit.trackId = null; mlSaid.push(['Back to automatic: the next run may search this track.']); return; }
   if (act === 'm-undo') { mlUndoManual(S, t); S.edit.trackId = null; return; }
 }
 // Chips, "Show more" and the row buttons of one tab. Returns true when the click was one of these.
@@ -4780,8 +5424,12 @@ function mlHandleClick(S, btn) {
   if (!holder || !act || !/^(edit|e-|m-)/.test(act)) return false;
   const t = trackById(holder.dataset.track);
   if (!t) return true;
+  const change = !/^(edit|e-cancel)$/.test(act);
+  if (change && !mayStart()) return true;
+  const panel = Object.assign({}, S.edit);
+  mlSaid = [];
   const res = mlEditAction(S, act, t);
-  if (!/^(edit|e-cancel)$/.test(act)) saveDb();
+  if (change) { if (saveDb()) mlSaid.forEach((m) => toast(m[0], m[1])); else { Object.assign(S.edit, panel); renderResolve(); return true; } }
   renderAll();
   renderResolve();
   if (res === 'focus') { const i = $('#yte-input'); if (i) { i.focus({ preventScroll: true }); i.closest('[data-track]').scrollIntoView({ block: 'center' }); } }
@@ -4794,7 +5442,7 @@ function mlManualMode(S) {
   try { const v = localStorage.getItem(STORE_KEY + '.' + S.key + 'ManualMode'); if (v === '1') return true; if (v === '0') return false; } catch (e) { /* storage blocked */ }
   return S.modeDefault();
 }
-function mlSetManualMode(S, on) { try { localStorage.setItem(STORE_KEY + '.' + S.key + 'ManualMode', on ? '1' : '0'); } catch (e) { /* storage blocked */ } }
+function mlSetManualMode(S, on) { storePut(STORE_KEY + '.' + S.key + 'ManualMode', on ? '1' : '0'); }
 const ytManualMode = () => mlManualMode(ML.yt);
 function mlYourLink(S, t) {
   const id = S.idOf(t);
@@ -4861,6 +5509,7 @@ function ytHandleClick(btn) {
   const r = db.youtubeReview.results.find((x) => x.trackId === holder.dataset.track);
   const t = trackById(holder.dataset.track);
   if (!r || !t) return;
+  if (!mayStart()) return;
   if (act === 'approve') { ytApplyMatch(t, r.cand, 'approved'); r.outcome = 'approved'; }
   if (act === 'skip') r.outcome = 'skipped';
   if (act === 'undo') { ytUndo(t); r.outcome = 'review'; if (!r.reasons || !r.reasons.length) r.reasons = ['undone by you']; }
@@ -4873,8 +5522,9 @@ $('#yt-save').addEventListener('click', () => {
   const v = $('#yt-key').value.trim();
   if (!v) { toast('Paste the API key first.', 'error'); return; }
   if (!/^[A-Za-z0-9_-]{30,60}$/.test(v)) { toast('That does not look like a Google API key.', 'error'); return; }
+  if (!mayStart()) return;
   db.settings.youtubeApiKey = v;
-  saveDb();
+  if (!saveDb()) return;
   renderYtStatus();
   toast('YouTube API key saved in this browser', 'ok');
 });
@@ -4936,7 +5586,9 @@ function ytaConnect() {
   const v = $('#yta-client-id').value.trim();
   if (v && v !== db.settings.youtubeClientId) {
     if (!/^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(v)) { toast('That does not look like a Google OAuth Client ID.', 'error'); return; }
-    db.settings.youtubeClientId = v; saveDb();
+    if (!mayStart()) return;
+    db.settings.youtubeClientId = v;
+    if (!saveDb()) return;
   }
   if (!db.settings.youtubeClientId) { toast('Paste your Google OAuth Client ID first.', 'error'); return; }
   const client = ytaInitClient();
@@ -4981,6 +5633,7 @@ let ytLastExport = null;
 function ytExportCost(n) { return YT_UNITS.playlistInsert + n * YT_UNITS.itemInsert + YT_UNITS.list; }
 
 function openYtExport() {
+  if (plBusy('export')) return;
   const sel = db.selection.map(trackById).filter(Boolean);
   if (!sel.length) { toast('Select some tracks for the Playlist Creator first.', 'error'); return; }
   ytLastExport = null;
@@ -4994,6 +5647,7 @@ function renderYtExport(status) {
   if (ytLastExport) {
     const x = ytLastExport;
     body.innerHTML = '<div class="report"><b class="ok">Playlist created</b><ul>' +
+      (x.kept === false ? '<li style="color:var(--danger)">This playlist exists online, but this app could not record it in your library.</li>' : '') +
       '<li><a href="' + escapeHtml(x.url) + '" target="_blank" rel="noopener noreferrer"><b>' + escapeHtml(x.name) + '</b> ↗</a> ' +
         (x.privacy === 'private' ? '(private, confirmed by YouTube)' : '<span style="color:var(--amber)">(YouTube reports it as ' + escapeHtml(x.privacy || 'unknown') + ': open it and set Visibility to Private)</span>') + '</li>' +
       '<li>Videos added: <b>' + x.added + '</b>' + (x.itemCount !== null ? ' · YouTube reports <b>' + x.itemCount + '</b> in the playlist' : '') + '</li>' +
@@ -5028,11 +5682,13 @@ function renderYtExport(status) {
 }
 
 async function ytExport() {
+  if (plBusy('export')) return;
   const name = ($('#ytx-name').value || '').trim();
   if (!name) { toast('Give the playlist a name.', 'error'); return; }
   const sel = db.selection.map(trackById).filter(Boolean);
   const direct = sel.filter((t) => ytVideoId(t.youtubeUrl));
   const skipped = sel.filter((t) => !ytVideoId(t.youtubeUrl));
+  if (!stillMine()) return;                    // before anything is created on YouTube
   $('#ytx-go').disabled = true;
   let units = 0;
   try {
@@ -5065,11 +5721,11 @@ async function ytExport() {
     ytLastExport = { id: pl.id, name, url: 'https://music.youtube.com/playlist?list=' + pl.id, added, itemCount, privacy, failed, skipped, units, deleted: false };
     db.youtubeExports = (db.youtubeExports || []).concat({ id: pl.id, name, url: ytLastExport.url, added, at: new Date().toISOString(),
       trackIds: addedIds, fromPlaylistId: savedPlaylistMatching(sel.map((t) => t.id)) });
-    saveDb();
+    const kept = ytLastExport.kept = saveDb();
     renderYtExport(); renderTable(); renderLive();
-    toast('Created "' + name + '" with ' + added + ' videos', 'ok');
+    if (kept) toast('Created "' + name + '" with ' + added + ' videos', 'ok');
   } catch (e) {
-    saveDb();
+    if (canStore()) saveDb();
     renderYtExport('<span style="color:var(--danger)">Export failed: ' + escapeHtml(e.message) + '</span>');
   }
 }
@@ -5097,7 +5753,7 @@ async function ytInsertItem(playlistId, t, position) {
 // Retries videos YouTube refused, putting each back at its original place in the order.
 async function ytRetryFailed() {
   const x = ytLastExport;
-  if (!x || !x.failed.length) return;
+  if (!x || !x.failed.length || !stillMine()) return;
   const still = [];
   for (const f of x.failed.slice().sort((a, b) => a.index - b.index)) {
     const r = await ytInsertItem(x.id, f.t, Math.min(f.index, x.added));
@@ -5117,22 +5773,22 @@ async function ytRetryFailed() {
     x.privacy = p && p.status && p.status.privacyStatus;
     x.itemCount = p && p.contentDetails ? p.contentDetails.itemCount : x.itemCount;
   } catch (e) { /* informational */ }
-  saveDb();
+  x.kept = saveDb();
   renderYtExport();
 }
 
 async function ytDeleteExport() {
   const x = ytLastExport;
   if (!x) return;
-  if (!(await confirmDialog('Delete playlist from YouTube?', '"' + x.name + '" will be permanently deleted from your YouTube account. The tracks stay in your library.', 'Delete'))) return;
+  if (!(await confirmDialog('Delete playlist from YouTube?', '"' + x.name + '" will be permanently deleted from your YouTube account. The tracks stay in your library.', 'Delete')) || !stillMine()) return;
   try {
     await ytaApi('/playlists?id=' + encodeURIComponent(x.id), { method: 'DELETE' });
     ytAddUnits(YT_UNITS.playlistDelete);
     x.deleted = true;
     db.youtubeExports = (db.youtubeExports || []).filter((p) => p.id !== x.id);
-    saveDb();
+    const kept = saveDb();
     renderYtExport(); renderTable(); renderLive();
-    toast('Deleted "' + x.name + '" from YouTube', 'ok');
+    if (kept) toast('Deleted "' + x.name + '" from YouTube', 'ok');
   } catch (e) { toast('Could not delete it: ' + e.message, 'error'); }
 }
 
@@ -5156,13 +5812,16 @@ $('#yta-status').addEventListener('click', (e) => {
 $('#yta-client-id').addEventListener('change', (e) => {
   const v = e.target.value.trim();
   if (v && !/^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(v)) { toast('That does not look like a Google OAuth Client ID.', 'error'); return; }
-  db.settings.youtubeClientId = v; saveDb(); renderYtaStatus();
+  if (!mayStart()) return;
+  db.settings.youtubeClientId = v;
+  if (!saveDb()) return;
+  renderYtaStatus();
   if (v) toast('YouTube Client ID saved in this browser', 'ok');
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#confirm-modal').classList.contains('open')) $('#yt-export-modal').classList.remove('open'); });
 
 $('#btn-import').addEventListener('click', () => { renderSpotifyStatus(); renderYtStatus(); renderYtaStatus(); });
-$('#yt-clear').addEventListener('click', () => { delete db.settings.youtubeApiKey; saveDb(); renderYtStatus(); toast('YouTube API key removed from this browser'); });
+$('#yt-clear').addEventListener('click', () => { if (!mayStart()) return; delete db.settings.youtubeApiKey; if (!saveDb()) return; renderYtStatus(); toast('YouTube API key removed from this browser'); });
 
 /* =========================================================
    AI Playlist Builder. The app calls your own Cloudflare Worker (the relay), which
@@ -5239,6 +5898,7 @@ function renderAiPanel() {
 }
 
 async function aiFetchUsage(force) {
+  if (!canStore()) return { ok: false, message: 'This tab is read-only.' };
   if (!aiConfigured()) return { ok: false, message: 'Not set up.' };
   if (!force && Date.now() - aiUsageAt < 60000) return { ok: true };
   aiUsageAt = Date.now();
@@ -5302,6 +5962,7 @@ async function aiRun() {
     return;
   }
 
+  if (!mayStore()) { renderAiPanel(); return; }
   // Validate every pick against the library.
   const seen = new Set(), picks = [], invented = [];
   let dupes = 0, extra = 0;
@@ -5315,7 +5976,7 @@ async function aiRun() {
     picks.push({ trackId: t.id, reason: String(p.reason || '').trim().slice(0, 300) });
   });
   db.aiResults = { instruction, scope, target, model: d.model || '', at: new Date().toISOString(), picks, report: { invented, dupes, extra } };
-  saveDb();
+  if (!saveDb()) return;
   renderAiPanel();
   if (!picks.length) toast('The model found no matching tracks. Try rewording.', 'error');
 }
@@ -5327,6 +5988,7 @@ $('#ai-results').addEventListener('click', (e) => {
   const btn = e.target.closest('[data-op]');
   const li = e.target.closest('li[data-id]');
   if (!btn || !li || !db.aiResults) return;
+  if (!mayStart()) return;
   const list = db.aiResults.picks;
   const i = list.findIndex((p) => p.trackId === li.dataset.id);
   if (i < 0) return;
@@ -5334,7 +5996,7 @@ $('#ai-results').addEventListener('click', (e) => {
   if (op === 'remove') list.splice(i, 1);
   if (op === 'up' && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
   if (op === 'down' && i < list.length - 1) [list[i + 1], list[i]] = [list[i], list[i + 1]];
-  saveDb();
+  if (!saveDb()) return;
   renderAiPanel();
 });
 function aiSuggestName() {
@@ -5342,23 +6004,26 @@ function aiSuggestName() {
   const ins = db.aiResults.instruction;
   $('#pl-name').value = 'AI: ' + (ins.length > 60 ? ins.slice(0, 57).trim() + '…' : ins);
 }
-$('#ai-use').addEventListener('click', () => {
+$('#ai-use').addEventListener('click', async () => {
   const ids = aiPickIds();
   if (!ids.length) return;
+  if (!(await plLeave()) || !mayStart()) return;
   db.selection = ids;
-  afterSelectionChange();
+  if (!afterSelectionChange()) return;
   aiSuggestName();
   toast('Selection replaced with ' + ids.length + ' suggested tracks. Name it and press Save playlist.', 'ok');
   window.scrollTo({ top: $('#view-creator').offsetTop - 12, behavior: 'smooth' });
 });
 $('#ai-add').addEventListener('click', () => {
-  const ids = aiPickIds().filter((id) => !db.selection.includes(id));
-  db.selection = db.selection.concat(ids);
-  afterSelectionChange();
-  aiSuggestName();
-  toast(ids.length ? 'Added ' + ids.length + ' tracks to the selection' : 'All suggested tracks are already in the selection', 'ok');
+  if (!mayStart()) return;
+  const have = new Set(selIds()), where = plDraft ? 'draft' : 'selection';
+  const ids = aiPickIds().filter((id) => !have.has(id));
+  if (plDraft) ids.forEach((id) => plDraftTick(id, true)); else db.selection = db.selection.concat(ids);
+  if (!afterSelectionChange()) return;
+  if (!plDraft) aiSuggestName();
+  toast(ids.length ? 'Added ' + ids.length + ' tracks to the ' + where : 'All suggested tracks are already in the ' + where, 'ok');
 });
-$('#ai-clear').addEventListener('click', () => { delete db.aiResults; saveDb(); renderAiPanel(); });
+$('#ai-clear').addEventListener('click', () => { if (!mayStart()) return; delete db.aiResults; saveDb(); renderAiPanel(); });
 
 /* ---------- AI relay settings ---------- */
 function renderAiConnStatus(message, ok) {
@@ -5377,17 +6042,20 @@ $('#ai-save').addEventListener('click', async () => {
   if (!/^https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(\/[^\s]*)?$/.test(url)) { toast('The Worker address should start with https://', 'error'); return; }
   if (!token && !db.settings.aiAppToken) { toast('Paste the app token too.', 'error'); return; }
   if (token && !/^[A-Za-z0-9_-]{20,200}$/.test(token)) { toast('That does not look like the app token (letters and numbers, 20 or more).', 'error'); return; }
+  if (!mayStart()) return;
   db.settings.aiWorkerUrl = url.replace(/\/+$/, '');
   if (token) db.settings.aiAppToken = token;
-  saveDb();
+  if (!saveDb()) return;
   renderAiConnStatus('Checking the relay…', true);
   const r = await aiFetchUsage(true);
   renderAiConnStatus(r.ok ? 'The relay answered and accepted the token.' : r.message, r.ok);
   renderAiPanel();
 });
 $('#ai-forget').addEventListener('click', () => {
+  if (!mayStart()) return;
   delete db.settings.aiWorkerUrl; delete db.settings.aiAppToken; aiUsage = null;
-  saveDb(); renderAiConnStatus(); renderAiPanel();
+  if (!saveDb()) return;
+  renderAiConnStatus(); renderAiPanel();
   toast('AI relay address and token removed from this browser');
 });
 $('#btn-import').addEventListener('click', () => renderAiConnStatus());
@@ -5403,6 +6071,10 @@ var syncState = null;               // var: saveDb may run before this block
 const SYNC_KEY = STORE_KEY + '.sync';
 const SYNC_PREV_KEY = STORE_KEY + '.syncPrevious';
 const SYNC_LOCAL_ONLY = ['youtubeApiKey', 'aiAppToken', 'aiWorkerUrl'];
+// This build's own switch. Older builds do not know this key, so one that is still open cannot turn sync on here.
+// { on, baseline, enabledAt, state: the sync details (SYNC_KEY) as this build last stored them, sent: uploads without an answer yet }
+const SYNC_GATE_KEY = STORE_KEY + '.syncGate';
+let syncGate = null, syncNote = '';
 let syncBusy = false, syncTimer = null, syncApplying = false, syncSeq = 0, syncDeferred = false, syncLast = { kind: '', text: '' };
 
 function syncGuessDevice() { return /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Phone' : 'Computer'; }
@@ -5411,22 +6083,76 @@ function syncLoad() {
   try { saved = JSON.parse(localStorage.getItem(SYNC_KEY) || '{}') || {}; } catch (e) { saved = {}; }
   return Object.assign({ on: false, base: 0, dirty: false, lastAt: '', device: syncGuessDevice() }, saved);
 }
-function syncSave() { try { localStorage.setItem(SYNC_KEY, JSON.stringify(syncState)); } catch (e) { /* storage unavailable */ } }
+function syncGateLoad() {
+  try { const g = JSON.parse(localStorage.getItem(SYNC_GATE_KEY) || 'null'); return g && typeof g === 'object' ? g : null; } catch (e) { return null; }
+}
+const syncOn = () => !!(canStore() && syncGate && syncGate.on === true);
+const syncGateSave = () => storePut(SYNC_GATE_KEY, JSON.stringify(syncGate));
+// Stores the sync details, with this build's note of them first: if only one of the two gets stored, sync pauses.
+function syncSave() {
+  const text = JSON.stringify(syncState);
+  if (!syncOn()) return storePut(SYNC_KEY, text);
+  if (!syncUntouched()) return false;          // never write over what an older copy put there
+  const was = syncGate.state;
+  syncGate.state = text;
+  if (syncGateSave() && storePut(SYNC_KEY, text)) return true;
+  syncGate.state = was;
+  syncGateSave();
+  return false;
+}
+function syncPause(why, quiet) {
+  clearTimeout(syncTimer);
+  syncGate.on = false;
+  syncGateSave();
+  syncNote = why;
+  renderSyncSettings();
+  if (!quiet) toast('Sync is paused on this device. ' + why, 'error');
+}
+// Whether the sync details are still the ones this build stored. If not, sync pauses.
+function syncUntouched(quiet) {
+  let same = false;
+  try { same = localStorage.getItem(SYNC_KEY) === syncGate.state; } catch (e) { same = false; }
+  if (!same) syncPause('Its sync details were changed outside this tab, probably by an older copy of the app. Close older copies, then turn sync on again.', quiet);
+  return same;
+}
+// Checked before every request that sends something, and again after every wait.
+function syncLive() {
+  if (!syncOn()) return false;
+  if (!storedIsMine()) return writerLost();
+  return syncUntouched();
+}
 syncState = syncLoad();
 
 var syncHeld = false;
 function syncHold(on) {
   syncHeld = on;
-  if (!on && typeof syncState !== 'undefined' && syncState && syncState.on && syncState.dirty) syncNoteChange();
+  if (!on && syncOn() && syncState.dirty) syncNoteChange();
+}
+// Stored before the library itself, so a change that was saved can never look like one that was synced.
+// Returns whether the library may be written: while sync is on, only once the record is in browser storage.
+// While sync is off here, the earlier build's own flag is kept right if possible, in case you go back to it;
+// turning sync on compares the libraries anyway.
+function syncMarkDirty() {
+  const needed = syncOn();
+  if (needed) syncUntouched(true);             // if it pauses sync, saveDb() says so
+  if (!syncOn()) {
+    syncState = syncLoad();
+    if (syncState.dirty || (!syncState.on && !syncState.base)) return true;
+  } else if (syncState.dirty && JSON.parse(syncGate.state).dirty === true) return true;   // already stored
+  const was = syncState.dirty;
+  syncState.dirty = true;
+  syncState.changedAt = new Date().toISOString();
+  if (syncSave()) return true;
+  syncState.dirty = was;
+  return !needed;
 }
 function syncNoteChange() {
-  if (!syncState || !syncState.on || syncApplying) return;
+  if (!syncOn() || syncApplying) return;
   syncSeq++;
-  if (!syncState.dirty) { syncState.dirty = true; syncState.changedAt = new Date().toISOString(); syncSave(); }
   clearTimeout(syncTimer);
   if (syncHeld) { setSyncStatus('warn', 'Sync waits until link resolving finishes'); return; }
   setSyncStatus('warn', 'Not synced yet');
-  syncTimer = setTimeout(() => syncNow(), 3000);
+  if (canStart()) syncTimer = setTimeout(() => syncNow(), 3000);
 }
 
 // The copy that gets synced: everything except this device's own key, token and Worker address.
@@ -5436,42 +6162,65 @@ function syncPayload() {
   delete copy.exportedAt;
   return JSON.stringify(copy);
 }
+// A fingerprint of a library copy that does not depend on the order of its fields.
+function syncCanon(x) {
+  if (Array.isArray(x)) return x.map(syncCanon);
+  if (!x || typeof x !== 'object') return x;
+  const out = {};
+  Object.keys(x).sort().forEach((k) => { out[k] = syncCanon(x[k]); });
+  return out;
+}
+async function syncSum(data) {
+  const text = JSON.stringify(syncCanon(typeof data === 'string' ? JSON.parse(data) : data));
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
 
-function syncApply(data) {
-  try { localStorage.setItem(SYNC_PREV_KEY, JSON.stringify({ at: new Date().toISOString(), data: db })); } catch (e) { /* too large or unavailable */ }
+// Replaces this device's library with another copy. Returns false, with nothing changed, if it could not be stored.
+// asChange: the copy still has to be synced as this device's change.
+function syncApply(data, asChange) {
+  if (!mayStore()) return false;
+  if (!data || !Array.isArray(data.tracks)) { toast('That copy is not complete. Nothing was changed.', 'error'); return false; }
+  const prev = JSON.stringify({ at: new Date().toISOString(), data: db });
   const keep = {};
   SYNC_LOCAL_ONLY.forEach((k) => { if (db.settings[k] !== undefined) keep[k] = db.settings[k]; });
-  syncApplying = true;
+  let stored = false;
+  syncApplying = !asChange;
   try {
     db = Object.assign(emptyDb(), data, { settings: Object.assign({}, data.settings || {}, keep) });
     delete db.exportedAt;
     dropStaleExports();
     normalizeSources(db);
-    saveDb();
+    stored = saveDb();
   } finally { syncApplying = false; }
+  if (!stored) return false;
+  storePut(SYNC_PREV_KEY, prev);               // for "Undo last replace"; may be too large to keep
   renderAll();
   renderSyncSettings();
+  return true;
 }
 
 async function syncFetch(path, opts) {
+  if (opts && opts.method && !syncLive()) throw new Error('Sync stopped in this tab');   // nothing is sent without write access
   const res = await fetch(aiEndpoint(path), Object.assign({ cache: 'no-store' }, opts || {}, {
     headers: Object.assign({ 'X-App-Token': db.settings.aiAppToken }, (opts && opts.headers) || {})
   }));
-  const body = await res.json().catch(() => ({}));
+  let body = {};
+  try { body = await res.json(); } catch (e) { if (res.ok) throw new TypeError('The answer was cut off'); }   // treated like a lost connection
   return { status: res.status, body };
 }
 
 function setSyncStatus(kind, text) {
   syncLast = { kind, text };
   const pill = $('#sync-pill');
-  pill.hidden = !(syncState && syncState.on);
+  pill.hidden = !syncOn();
   pill.className = 'sync-pill ' + kind;
   pill.textContent = text;
   const st = $('#sync-status');
-  if (st) st.innerHTML = syncState && syncState.on
+  if (st) st.innerHTML = syncOn()
     ? '<span class="sync-pill ' + kind + '" style="cursor:default">' + escapeHtml(text) + '</span>' +
       (syncState.lastAt ? ' <span class="muted">· last synced ' + escapeHtml(new Date(syncState.lastAt).toLocaleString()) + ' · version ' + syncState.base + '</span>' : '')
-    : '<span class="muted">Sync is off on this device.</span>';
+    : '<span class="muted">' + (canStore() ? 'Sync is off on this device. ' + escapeHtml(syncNote) : 'Sync runs only in the editing tab.') + '</span>';
 }
 
 function describeSide(tracks, playlists, extra) {
@@ -5497,71 +6246,135 @@ function syncChoose(title, msg, remote, opts) {
   });
 }
 
+// Sends this device's copy. Before the request goes out it is noted in browser storage, so that after a
+// crash or a lost answer the next start can tell whether it arrived.
 async function syncPush() {
-  const seq = syncSeq;
-  const q = '/sync?base=' + syncState.base + '&device=' + encodeURIComponent(syncState.device || '') +
+  const seq = syncSeq, base = syncState.base, payload = syncPayload();
+  const q = '/sync?base=' + base + '&device=' + encodeURIComponent(syncState.device || '') +
     '&tracks=' + db.tracks.length + '&playlists=' + db.playlists.length;
-  const r = await syncFetch(q, { method: 'PUT', body: syncPayload(), headers: { 'Content-Type': 'application/json' } });
+  const sum = await syncSum(payload);
+  if (!syncLive()) return 'stopped';
+  const mine = { base, sum, at: new Date().toISOString() };
+  const settle = () => { syncGate.sent = syncGate.sent.filter((x) => x !== mine); };
+  syncGate.sent = (syncGate.sent || []).filter((x) => x.base === base).slice(-4).concat(mine);
+  if (!syncGateSave()) { settle(); throw new Error('This browser could not note the upload, so nothing was sent.'); }
+  const r = await syncFetch(q, { method: 'PUT', body: payload, headers: { 'Content-Type': 'application/json' } });
+  if (!syncLive()) return 'stopped';           // the note stays: the next start finds out
   if (r.status === 200) {
+    if (!Number.isInteger(r.body.version)) throw new Error('The relay gave no version.');   // the note stays
     syncState.base = r.body.version;
     syncState.lastAt = r.body.updatedAt;
     if (seq === syncSeq) syncState.dirty = false;
+    syncGate.sent = [];
     syncSave();
     return 'saved';
   }
+  if (r.status < 500) { settle(); syncGateSave(); }   // refused, so it was not stored there
   if (r.status === 409) return 'conflict';
   throw new Error(r.body.error || 'HTTP ' + r.status);
+}
+
+// The server has a version this device does not know. It may be this device's own upload whose answer never
+// arrived, or hold exactly what this device has: then it is taken over as synced, without asking. This only
+// reads. Returns the copy that is still left to deal with, or null.
+async function syncReconcile(remote) {
+  const base = syncState.base, sent = (syncGate.sent || []).filter((x) => x.base === base), seq = syncSeq;
+  const adopt = (v, same) => {
+    syncState.base = v.version; syncState.lastAt = v.updatedAt;
+    if (same && seq === syncSeq) syncState.dirty = false;
+    syncGate.sent = [];
+    syncSave();
+  };
+  if (sent.length) {
+    let next = remote.version === base + 1 ? remote : null;
+    if (!next && remote.version > base + 1) {  // someone synced after it: look at the version right after ours
+      const c = await syncFetch('/sync/copy?v=' + (base + 1));
+      if (c.status === 200 && c.body.version === base + 1) next = c.body;
+    }
+    const sum = next ? await syncSum(next.data) : '', here = next ? await syncSum(syncPayload()) : '';
+    if (!syncLive()) return null;
+    if (next && sent.some((x) => x.sum === sum)) {
+      adopt(next, here === sum);
+      if (next.version === remote.version) return null;
+    }
+  }
+  if (syncState.dirty) {
+    const theirs = await syncSum(remote.data), here = await syncSum(syncPayload());
+    if (!syncLive()) return null;
+    if (theirs === here && seq === syncSeq) { adopt(remote, true); return null; }
+  }
+  return remote;
+}
+// Takes over a copy from the server as this device's library. Returns whether it was stored.
+function syncTake(remote) {
+  if (!syncApply(remote.data)) return false;
+  syncState.base = remote.version; syncState.dirty = false; syncState.lastAt = remote.updatedAt;
+  syncGate.sent = [];
+  return syncSave();
 }
 
 async function syncResolve(remote) {
   const choice = await syncChoose('Both devices changed the library',
     'Your library changed on this device and on another device since they last synced. Choose which copy to keep on both devices.', remote);
+  if (!syncLive()) return;
   if (choice === 'use') {
-    syncApply(remote.data);
-    syncState.base = remote.version; syncState.dirty = false; syncState.lastAt = remote.updatedAt; syncSave();
-    toast('Using the other copy. This device\'s copy can be brought back with "Undo last replace".', 'ok');
-    return true;
+    if (syncTake(remote)) toast('Using the other copy. This device\'s copy can be brought back with "Undo last replace".', 'ok');
+    return;
   }
   if (choice === 'keep') {
-    syncState.base = remote.version; syncSave(); // the other copy stays among the 5 saved copies
-    await syncPush();
-    toast("Kept this device's copy. The other copy is still among the saved copies.", 'ok');
-    return true;
+    syncState.base = remote.version; syncGate.sent = [];
+    if (!syncSave()) throw new Error('This browser could not store the choice.');   // the other copy stays among the 5 saved copies
+    if ((await syncPush()) === 'saved') toast("Kept this device's copy. The other copy is still among the saved copies.", 'ok');
+    return;
   }
   syncDeferred = true;
-  return false;
 }
 
+// Background sync and the Sync now button. Never starts while finishing or while links are being resolved.
 async function syncNow(manual) {
-  if (!syncState.on || syncBusy) return;
+  if (!syncOn() || syncBusy || !canStart()) return;
+  if (syncHeld) { setSyncStatus('warn', 'Sync waits until link resolving finishes'); return; }
+  return runJob('Sync', () => syncRun(manual));
+}
+async function syncRun(manual) {
+  if (syncBusy || !syncLive()) return;
   if (!aiConfigured()) { setSyncStatus('err', 'Sync needs the relay'); return; }
   if (manual) syncDeferred = false;
   syncBusy = true;
   clearTimeout(syncTimer);
   setSyncStatus('busy', 'Syncing…');
   try {
-    let r = await syncFetch('/sync?have=' + syncState.base);
+    let r = await syncFetch('/sync?have=' + syncState.base);   // always reads first
+    if (!syncLive()) return;
     if (r.status !== 200) throw new Error(r.body.error || 'HTTP ' + r.status);
     let remote = r.body;
     if (remote.unchanged || remote.version === syncState.base) {
       remote = null;                             // the server has nothing newer
       if (syncState.dirty && (await syncPush()) === 'conflict') {
         r = await syncFetch('/sync?have=-1');    // someone saved in between: fetch their copy
+        if (!syncLive()) return;
+        if (r.status !== 200) throw new Error(r.body.error || 'HTTP ' + r.status);
         remote = r.body;
       }
     }
+    if (!syncLive()) return;
     if (remote && remote.version !== syncState.base) {
       if (remote.version === 0) {               // nothing on the server yet (or it was emptied)
-        syncState.base = 0; syncState.dirty = true; await syncPush();
-      } else if (!syncState.dirty) {             // only the other device changed: take its copy
-        syncApply(remote.data);
-        syncState.base = remote.version; syncState.lastAt = remote.updatedAt; syncSave();
-        toast('Updated from ' + (remote.device || 'your other device'));
-      } else if (!syncDeferred) {                // both changed: ask
-        await syncResolve(remote);
+        syncState.base = 0; syncState.dirty = true; syncGate.sent = [];
+        if (syncSave()) await syncPush();
+      } else {
+        remote = await syncReconcile(remote);
+        if (!syncLive()) return;
+        if (!remote) {
+          if (syncState.dirty) await syncPush();   // our upload had arrived; this sends what changed since
+        } else if (!syncState.dirty) {           // only the other device changed: take its copy
+          if (syncTake(remote)) toast('Updated from ' + (remote.device || 'your other device'));
+        } else if (!syncDeferred) {              // both changed: ask
+          await syncResolve(remote);
+        }
       }
     }
-    syncSave();
+    if (!syncLive()) return;
     if (syncDeferred && syncState.dirty) setSyncStatus('warn', 'Sync: choose a copy');
     else setSyncStatus(syncState.dirty ? 'warn' : 'ok', syncState.dirty ? 'Not synced yet' : 'Synced');
   } catch (e) {
@@ -5574,56 +6387,91 @@ async function syncNow(manual) {
   }
 }
 
+// Turning sync on in this build: a check against the server version you recorded comes first. Until that matches,
+// nothing is changed here or on the server.
 async function syncTurnOn() {
+  const stop = (text) => { $('#sg-result').innerHTML = '<div class="sg-stop"><b>Sync stays off.</b> ' + escapeHtml(text) + '</div>'; };
+  $('#sg-result').innerHTML = '';
+  if (syncBusy || syncOn()) return;
   if (!aiConfigured()) { toast('Set up the AI relay (address and token) on this device first.', 'error'); return; }
-  let r;
-  try { r = await syncFetch('/sync?have=-1'); } catch (e) { toast('Could not reach the relay.', 'error'); return; }
-  if (r.status !== 200) { toast(r.body.error || 'The relay answered HTTP ' + r.status, 'error'); return; }
-  const remote = r.body;
-  syncState.on = true; syncState.device = $('#sync-device').value.trim() || syncState.device;
-  if (remote.version === 0) {
-    syncState.base = 0; syncState.dirty = true; syncSave();
-    await syncNow(true);
-    toast('Sync is on. This device\'s library is now the synced copy.', 'ok');
-  } else if (!db.tracks.length) {
-    syncApply(remote.data);
-    syncState.base = remote.version; syncState.dirty = false; syncState.lastAt = remote.updatedAt; syncSave();
-    setSyncStatus('ok', 'Synced');
-    toast('Sync is on. Library downloaded from ' + (remote.device || 'your other device') + '.', 'ok');
-  } else {
-    const choice = await syncChoose('A synced copy already exists',
-      'Another device already synced a library. Choose which copy both devices should use from now on.', remote,
-      { hereNote: 'library on this device', otherTitle: 'The synced copy', keepLabel: "Use this device's copy", useLabel: 'Use the synced copy' });
-    if (!choice) { syncState.on = false; syncSave(); renderSyncSettings(); return; }
-    syncState.base = remote.version;
-    if (choice === 'use') { syncApply(remote.data); syncState.dirty = false; syncState.lastAt = remote.updatedAt; }
-    else syncState.dirty = true;
-    syncSave();
-    await syncNow(true);
-    toast('Sync is on.', 'ok');
-  }
-  renderSyncSettings();
+  if (!$('#sg-closed').checked) { stop('First close or update every older copy of the app on all your synced devices, then tick the box.'); return; }
+  const want = $('#sg-base').value.trim();
+  if (!/^\d{1,9}$/.test(want)) { stop('Type the server version you recorded (0 if nothing was ever synced).'); return; }
+  const enable = (base, dirty, lastAt) => {
+    syncState = Object.assign(syncLoad(), { on: true, base, dirty, lastAt: lastAt || '', device: syncCleanDevice($('#sync-device').value) });
+    syncGate = { on: true, baseline: +want, enabledAt: new Date().toISOString(), state: localStorage.getItem(SYNC_KEY), sent: [] };
+    syncDeferred = false; syncNote = '';
+    if (syncSave()) return true;
+    syncGate.on = false;
+    syncGateSave();
+    stop('This browser could not store the sync settings.');
+    return false;
+  };
+  let run = false;
+  syncBusy = true;
+  try {
+    let r;
+    try { r = await syncFetch('/sync?have=-1'); } catch (e) { stop('The relay could not be reached. Nothing was changed.'); return; }
+    if (!mayStore()) return;
+    if (r.status !== 200) { stop((r.body.error || 'The relay answered HTTP ' + r.status) + ' Nothing was changed.'); return; }
+    const remote = r.body;
+    if (remote.version !== +want) {
+      $('#sg-result').innerHTML = '<div class="sg-stop"><b>Stopped for review. Sync stays off and nothing was changed.</b><br>You recorded version ' + escapeHtml(want) + ', but the server has ' +
+        (remote.version ? 'version ' + escapeHtml(remote.version) + ', saved ' + escapeHtml(new Date(remote.updatedAt).toLocaleString()) + (remote.device ? ' by ' + escapeHtml(remote.device) : '') +
+          ' (' + escapeHtml(remote.tracks) + ' tracks, ' + escapeHtml(remote.playlists) + ' playlists)' : 'no copy') +
+        '. Another device or an older copy of the app may still be syncing. Find out what saved it before you go on.</div>';
+      return;
+    }
+    if (!remote.version) run = stillMine() && enable(0, true, '');
+    else {
+      const same = (await syncSum(remote.data)) === (await syncSum(syncPayload()));
+      if (!mayStore()) return;
+      let choice = same ? 'same' : 'use';
+      if (!same && (db.tracks.length || db.playlists.length)) {
+        choice = await syncChoose('This device and the synced copy differ',
+          'The server has version ' + remote.version + ', as you recorded. Choose which copy all your devices should use from now on.', remote,
+          { hereNote: 'library on this device', otherTitle: 'The synced copy', keepLabel: "Use this device's copy", useLabel: 'Use the synced copy' });
+        if (!mayStore()) return;
+        if (!choice) { stop('You chose to decide later. Nothing was changed.'); return; }
+      }
+      if (choice === 'use' && !syncApply(remote.data)) return;
+      run = stillMine() && enable(remote.version, choice === 'keep', remote.updatedAt);
+    }
+  } finally { syncBusy = false; renderSyncSettings(); }
+  if (!run) return;
+  await syncRun(true);
+  if (syncOn()) toast(syncState.dirty ? 'Sync is on, but this device\'s copy has not been sent yet.' : 'Sync is on. This device has version ' + syncState.base + '.', syncState.dirty ? '' : 'ok');
 }
+function syncCleanDevice(v) { return String(v || '').replace(/[^\w .-]/g, '').trim().slice(0, 30) || syncGuessDevice(); }
 
 function renderSyncSettings() {
   if (!syncState) return;
+  const on = syncOn();
   $('#sync-device').value = syncState.device || '';
-  $('#sync-toggle').textContent = syncState.on ? 'Turn off sync' : 'Turn on sync';
-  $('#sync-toggle').className = 'btn ' + (syncState.on ? 'btn-soft' : 'btn-indigo');
-  $('#sync-now').disabled = !syncState.on;
-  $('#sync-history').disabled = !syncState.on;
+  $('#sync-toggle').textContent = on ? 'Turn off sync' : 'Compare and turn on sync';
+  $('#sync-toggle').className = 'btn ' + (on ? 'btn-soft' : 'btn-indigo');
+  $('#sync-now').disabled = !on;
+  $('#sync-history').disabled = !on;
+  $('#sync-gate').hidden = on;
+  if (on) { $('#sg-closed').checked = false; $('#sg-base').value = ''; $('#sg-result').innerHTML = ''; }
+  $('#sg-last').textContent = syncState.base ? 'This device last synced version ' + syncState.base + '.' : 'This device has not synced yet.';
   let hasPrev = false;
   try { hasPrev = !!localStorage.getItem(SYNC_PREV_KEY); } catch (e) { /* ignore */ }
-  $('#sync-undo').hidden = !(syncState.on && hasPrev);
-  if (!syncState.on) { $('#sync-copies').innerHTML = ''; setSyncStatus('', ''); } else setSyncStatus(syncLast.kind || 'ok', syncLast.text || 'Synced');
+  $('#sync-undo').hidden = !(on && hasPrev);
+  if (!on) { $('#sync-copies').innerHTML = ''; setSyncStatus('', ''); } else setSyncStatus(syncLast.kind || 'ok', syncLast.text || 'Synced');
 }
 
-// Makes the current local library the newest synced version (used by restore and undo).
+// Makes the current local library the newest synced version (used by restore and undo). Returns whether it was sent.
 async function syncPublishLocal() {
-  const h = await syncFetch('/sync/history');
-  const latest = h.status === 200 && h.body.copies && h.body.copies[0] ? h.body.copies[0].version : syncState.base;
-  syncState.base = latest; syncState.dirty = true; syncSave();
-  await syncNow(true);
+  try {
+    const h = await syncFetch('/sync/history');
+    if (!syncLive()) return false;
+    const latest = h.status === 200 && h.body.copies && h.body.copies[0] ? h.body.copies[0].version : syncState.base;
+    syncState.base = latest; syncState.dirty = true; syncGate.sent = [];
+    if (syncSave()) await syncRun(true);
+  } catch (e) { /* offline: it is marked as not synced and goes out later */ }
+  if (syncOn() && syncState.dirty) syncNoteChange();
+  return syncOn() && !syncState.dirty;
 }
 
 async function syncShowHistory() {
@@ -5639,37 +6487,51 @@ async function syncShowHistory() {
   } catch (e) { box.innerHTML = '<span class="small" style="color:var(--danger)">Could not load saved copies.</span>'; }
 }
 
-$('#sync-copies').addEventListener('click', async (e) => {
+$('#sync-copies').addEventListener('click', (e) => {
   const b = e.target.closest('[data-restore]');
-  if (!b) return;
-  const v = b.dataset.restore;
-  const ok = await confirmDialog('Restore version ' + v + '?', 'This replaces the library on this device with saved version ' + v + ' and syncs it to your other devices as the newest version. The current copy stays among the saved copies.', 'Restore');
-  if (!ok) return;
-  const r = await syncFetch('/sync/copy?v=' + encodeURIComponent(v));
-  if (r.status !== 200) { toast(r.body.error || 'Could not load that copy.', 'error'); return; }
-  syncApply(r.body.data);
-  await syncPublishLocal();
-  syncShowHistory();
-  toast('Restored version ' + v + '.', 'ok');
+  if (b) syncRestoreCopy(b.dataset.restore);
 });
-$('#sync-undo').addEventListener('click', async () => {
+async function syncRestoreCopy(v) {
+  const ok = await confirmDialog('Restore version ' + v + '?', 'This replaces the library on this device with saved version ' + v + ' and syncs it to your other devices as the newest version. The current copy stays among the saved copies.', 'Restore');
+  if (!ok || !mayStore()) return;
+  let r;
+  try { r = await syncFetch('/sync/copy?v=' + encodeURIComponent(v)); } catch (e) { r = { status: 0, body: {} }; }
+  if (r.status !== 200) { toast(r.body.error || 'Could not load that copy.', 'error'); return; }
+  if (!mayStore() || !syncApply(r.body.data, true)) return;
+  const sent = await syncPublishLocal();
+  if (syncOn()) syncShowHistory();
+  if (canStore()) toast('Restored version ' + v + (sent ? '.' : ' on this device. It is not synced yet.'), 'ok');
+}
+async function syncUndoReplace() {
   let prev = null;
   try { prev = JSON.parse(localStorage.getItem(SYNC_PREV_KEY) || 'null'); } catch (e) { prev = null; }
   if (!prev) return;
   const ok = await confirmDialog('Undo last replace?', 'Brings back the library this device had before it was last replaced (' + new Date(prev.at).toLocaleString() + ': ' + prev.data.tracks.length + ' tracks) and syncs it as the newest version.', 'Undo');
-  if (!ok) return;
-  syncApply(prev.data);
-  await syncPublishLocal();
-  toast('Previous copy brought back.', 'ok');
-});
+  if (!ok || !mayStore() || !syncApply(prev.data, true)) return;
+  const sent = await syncPublishLocal();
+  if (canStore()) toast('Previous copy brought back' + (sent ? '.' : ' on this device. It is not synced yet.'), 'ok');
+}
+$('#sync-undo').addEventListener('click', () => syncUndoReplace());
 $('#sync-toggle').addEventListener('click', () => {
-  if (syncState.on) { syncState.on = false; syncSave(); renderSyncSettings(); toast('Sync turned off on this device'); }
-  else syncTurnOn();
+  if (!syncOn()) { syncTurnOn(); return; }
+  if (!mayStart()) return;
+  clearTimeout(syncTimer);
+  syncGate.on = false; syncNote = '';
+  syncState.on = false;
+  const off = syncGateSave() && syncSave();
+  renderSyncSettings();
+  toast(off ? 'Sync turned off on this device' : 'Sync is off in this tab, but this browser could not store that.', off ? '' : 'error');
 });
 $('#sync-now').addEventListener('click', () => syncNow(true));
 $('#sync-pill').addEventListener('click', () => syncNow(true));
 $('#sync-history').addEventListener('click', syncShowHistory);
-$('#sync-device').addEventListener('change', (e) => { syncState.device = e.target.value.replace(/[^\w .-]/g, '').trim().slice(0, 30) || syncGuessDevice(); syncSave(); renderSyncSettings(); });
+$('#sync-device').addEventListener('change', (e) => {
+  if (!mayStart()) return;
+  if (!syncOn()) syncState = syncLoad();
+  syncState.device = syncCleanDevice(e.target.value);
+  syncSave();
+  renderSyncSettings();
+});
 $('#btn-import').addEventListener('click', () => renderSyncSettings());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });
 window.addEventListener('online', () => syncNow());
@@ -5916,7 +6778,7 @@ function setListOpen(open, remember = true) {
   $('#list-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
   $('#list-toggle-text').textContent = open ? 'Hide list' : 'Show list';
   $('#list-toggle-ico').innerHTML = open ? ICON.up : ICON.down;
-  if (remember) { try { localStorage.setItem(LIST_OPEN_KEY, open ? '1' : '0'); } catch (e) { /* storage unavailable */ } }
+  if (remember) storePut(LIST_OPEN_KEY, open ? '1' : '0');
   updateListJump();
 }
 $('#list-toggle').addEventListener('click', () => setListOpen(!listIsOpen()));
@@ -5991,7 +6853,7 @@ function playlistMembership() {
   }));
   return map;
 }
-let membershipCache = null, membershipStamp = '';
+let membershipStamp = '';
 function membershipFor(id) {
   // Rebuilt whenever playlists or exports change (cheap fingerprint of their sizes and names).
   const stamp = db.playlists.map((p) => p.id + ':' + p.items.length + ':' + p.name).join('|') + '#' +
@@ -6111,7 +6973,7 @@ function setDockMin(min) {
   $('#pd-min').hidden = !canMin;
   $('#pd-min').innerHTML = icon(min && canMin ? 'up' : 'down');
   $('#pd-min').setAttribute('aria-label', min && canMin ? 'Expand the player' : 'Minimize the player');
-  try { localStorage.setItem(PLAYER_MIN_KEY, min ? '1' : '0'); } catch (e) { /* storage unavailable */ }
+  storePut(PLAYER_MIN_KEY, min ? '1' : '0');
   updateDockOffsets();
 }
 // On a phone the Spotify player starts compact unless you chose otherwise, to leave more of the page free.
@@ -6220,7 +7082,7 @@ const dockIsPhone = () => matchMedia('(max-width: 760px)').matches;
 // The visible page area (without a scroll bar), so the player never tucks under it.
 const dockArea = () => ({ w: document.documentElement.clientWidth || innerWidth, h: document.documentElement.clientHeight || innerHeight });
 function dockPref(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
-function dockSetPref(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
+function dockSetPref(k, v) { storePut(k, v == null ? null : JSON.stringify(v)); }
 // Puts the player where it was left, kept fully inside the window.
 function placeDock() {
   const dock = $('#player-dock');
@@ -6466,14 +7328,11 @@ async function ootbImport() {
   if (!extra.shows.length) return;
   if (librarySizeWith(extra) > SYNC_SIZE_LIMIT) { toast('Too large to sync. Choose a shorter range.', 'error'); return; }
   if ($('#ootb-backup') && $('#ootb-backup').checked) backup();
-  // Automatic undo copy (this device only): the ids added, plus the library as it was.
-  try {
-    localStorage.setItem(OOTB_UNDO_KEY, JSON.stringify({ at: new Date().toISOString(), label: OOTB, unit: 'shows', trackIds: extra.tracks.map((t) => t.id), showIds: extra.shows.map((s) => s.id),
-      dates: extra.shows.map((s) => s.showDate), tracks: extra.tracks.length }));
-  } catch (e) { /* storage unavailable: the synced saved copies still allow a restore */ }
   db.shows = db.shows.concat(extra.shows);
   db.tracks = db.tracks.concat(extra.tracks);
-  saveDb();
+  if (!saveDb()) return;                       // the preview stays, so you can try again
+  storePut(OOTB_UNDO_KEY, JSON.stringify({ at: new Date().toISOString(), label: OOTB, unit: 'shows', trackIds: extra.tracks.map((t) => t.id), showIds: extra.shows.map((s) => s.id),
+    dates: extra.shows.map((s) => s.showDate), tracks: extra.tracks.length }));   // for the undo button, on this device only
   renderAll();
   ootbFound = [];
   $('#ootb-preview').innerHTML = '<p class="small"><span class="status ok">' + icon('checkCircle') + 'Imported ' + extra.shows.length + ' show' + (extra.shows.length === 1 ? '' : 's') + ' and ' + extra.tracks.length + ' tracks.</span> Use Source: Out of the Box to see them.</p>';
@@ -6491,6 +7350,7 @@ function renderOotbUndo() {
   });
 }
 async function ootbUndo() {
+  if (plBusy('undo an import')) return;
   const u = ootbUndoInfo();
   if (!u) return;
   const ids = new Set(u.trackIds), sids = new Set(u.showIds);
@@ -6498,7 +7358,7 @@ async function ootbUndo() {
   const ok = await confirmDialog('Undo last ' + (LEGACY_SOURCES[u.label] || u.label || OOTB) + ' import?',
     'Removes the ' + db.tracks.filter((t) => ids.has(t.id)).length + ' tracks and ' + db.shows.filter((s) => sids.has(s.id)).length + ' ' + (u.unit || 'shows') + ' added on ' + new Date(u.at).toLocaleString() + '. Nothing else in your library changes.' +
     (inPl ? '\n\nSome of these tracks are in ' + inPl + ' saved playlist(s); they will be kept there as text.' : ''), 'Undo import');
-  if (!ok) return;
+  if (!ok || !mayStore()) return;
   const gone = db.tracks.filter((t) => ids.has(t.id));
   db.playlists.forEach((p) => p.items.forEach((i) => {
     if (ids.has(i.trackId)) { const t = gone.find((x) => x.id === i.trackId); delete i.trackId; i.artist = t.artist; i.song = t.song; }
@@ -6506,8 +7366,8 @@ async function ootbUndo() {
   db.selection = db.selection.filter((id) => !ids.has(id));
   db.tracks = db.tracks.filter((t) => !ids.has(t.id));
   db.shows = db.shows.filter((s) => !sids.has(s.id));
-  saveDb();
-  try { localStorage.removeItem(OOTB_UNDO_KEY); } catch (e) { /* ignore */ }
+  if (!saveDb()) return;
+  storePut(OOTB_UNDO_KEY, null);
   renderAll();
   renderOotbUndo();
   toast('Import undone', 'ok');
@@ -6798,13 +7658,11 @@ async function wcdImport() {
   const late = extra.shows.filter((s) => { const x = wcdFound.find((y) => y.iso === s.showDate); return x && x.status === 'new' && wcdMatch(s.showDate, x.rows, lib).status === 'exists'; });
   if (late.length) { toast('Your library changed since the check. Check shows again.', 'error'); return; }
   if ($('#wcd-backup') && $('#wcd-backup').checked) backup();
-  try {
-    localStorage.setItem(OOTB_UNDO_KEY, JSON.stringify({ at: new Date().toISOString(), label: WCD, unit: 'shows', trackIds: extra.tracks.map((t) => t.id), showIds: extra.shows.map((s) => s.id),
-      dates: extra.shows.map((s) => s.showDate), tracks: extra.tracks.length }));
-  } catch (e) { /* storage unavailable: the synced saved copies still allow a restore */ }
   db.shows = db.shows.concat(extra.shows);
   db.tracks = db.tracks.concat(extra.tracks);
-  saveDb();
+  if (!saveDb()) return;                       // the preview stays, so you can try again
+  storePut(OOTB_UNDO_KEY, JSON.stringify({ at: new Date().toISOString(), label: WCD, unit: 'shows', trackIds: extra.tracks.map((t) => t.id), showIds: extra.shows.map((s) => s.id),
+    dates: extra.shows.map((s) => s.showDate), tracks: extra.tracks.length }));   // for the undo button, on this device only
   renderAll();
   wcdFound = [];
   wcdCatchupText();
@@ -6922,10 +7780,14 @@ async function wcpAutoFill(extraDates) {
   if (!want.length) return 0;
   let posts;
   try { const r = wcpRange(want); posts = await wcpFetch(r.from, r.to > today ? today : r.to); } catch (e) { return 0; }
-  const m = wcpMatch(want, posts);
+  if (!canStore()) return 0;
+  const m = wcpMatch(want, posts), fresh = new Map(wcpShows().map((x) => [x.showDate, x]));   // the library may have changed meanwhile
   let n = 0;
-  want.forEach((x) => { const hit = m.get(x.showDate); if (hit && hit.sure) { wcpSet(x, hit.post.link); n++; } });
-  if (n) { saveDb(); renderAll(); toast('Linked ' + n + ' World Cafe show page' + (n === 1 ? '' : 's') + ' from xpn.org', 'ok'); }
+  want.forEach((w) => {
+    const hit = m.get(w.showDate), x = fresh.get(w.showDate);
+    if (hit && hit.sure && x && !(x.rec && x.rec.showPageUrl)) { wcpSet(x, hit.post.link); n++; }
+  });
+  if (n) { if (!saveDb()) return 0; renderAll(); toast('Linked ' + n + ' World Cafe show page' + (n === 1 ? '' : 's') + ' from xpn.org', 'ok'); }
   return n;
 }
 
@@ -6976,8 +7838,8 @@ function wcpApply() {
   const fresh = new Map(wcpShows().map((x) => [x.showDate, x]));   // the library may have changed since the check
   const undo = [];
   picks.forEach((f) => { const x = fresh.get(f.x.showDate); if (x) undo.push(wcpSet(x, f.hit.post.link)); });
-  try { localStorage.setItem(WCP_UNDO_KEY, JSON.stringify({ at: new Date().toISOString(), entries: undo })); } catch (e) { /* storage unavailable */ }
-  saveDb();
+  if (!saveDb()) return;                       // the list stays, so you can try again
+  storePut(WCP_UNDO_KEY, JSON.stringify({ at: new Date().toISOString(), entries: undo }));
   renderAll();
   wcpFound = null;
   $('#wcp-preview').innerHTML = '';
@@ -6993,15 +7855,15 @@ function renderWcpUndo() {
 async function wcpUndo() {
   const u = wcpUndoInfo();
   if (!u) return;
-  if (!(await confirmDialog('Undo the show-page update?', 'Puts back the ' + u.entries.length + ' show page link' + (u.entries.length === 1 ? '' : 's') + ' as they were before ' + new Date(u.at).toLocaleString() + '. Nothing else changes.', 'Undo', true))) return;
+  if (!(await confirmDialog('Undo the show-page update?', 'Puts back the ' + u.entries.length + ' show page link' + (u.entries.length === 1 ? '' : 's') + ' as they were before ' + new Date(u.at).toLocaleString() + '. Nothing else changes.', 'Undo', true)) || !mayStore()) return;
   u.entries.forEach((e) => {
     if (e.created) { db.shows = db.shows.filter((s) => s.id !== e.id); return; }
     const rec = db.shows.find((s) => s.source === WCD && s.showDate === e.showDate && !s.airTime);
     if (!rec) return;
     if (e.prev) rec.showPageUrl = e.prev; else delete rec.showPageUrl;
   });
-  try { localStorage.removeItem(WCP_UNDO_KEY); } catch (e) { /* ignore */ }
-  saveDb();
+  if (!saveDb()) return;
+  storePut(WCP_UNDO_KEY, null);
   renderAll();
   renderWcpUndo();
   toast('Show-page update undone', 'ok');
@@ -7163,11 +8025,12 @@ function renderXpoUndo() {
 async function xpoUndo() {
   const u = xpoUndoInfo();
   if (!u) return;
-  if (!(await confirmDialog('Undo the rename?', 'Puts this device\'s library back as it was on ' + new Date(u.at).toLocaleString() + ', before XPN2 was renamed to XPoNential Radio. Changes made since then on this device are lost. The rename will not run again on this device.', 'Undo the rename'))) return;
+  if (!(await confirmDialog('Undo the rename?', 'Puts this device\'s library back as it was on ' + new Date(u.at).toLocaleString() + ', before XPN2 was renamed to XPoNential Radio. Changes made since then on this device are lost. The rename will not run again on this device.', 'Undo the rename')) || !mayStore()) return;
   const keep = db.settings;
   db = Object.assign(emptyDb(), JSON.parse(u.data), { settings: keep });
-  try { localStorage.setItem(XPO_OFF_KEY, '1'); localStorage.removeItem(XPO_UNDO_KEY); } catch (e) { /* ignore */ }
-  saveDb();
+  if (!saveDb()) return;
+  storePut(XPO_OFF_KEY, '1');
+  storePut(XPO_UNDO_KEY, null);
   renderAll();
   renderXpoUndo();
   toast('Rename undone on this device', 'ok');
@@ -7351,13 +8214,11 @@ function hrImport() {
   if (!extra.shows.length) return;
   if (librarySizeWith(extra) > SYNC_SIZE_LIMIT) { toast('Too large to sync. Choose fewer hours.', 'error'); return; }
   if ($('#hr-backup') && $('#hr-backup').checked) backup();
-  try {
-    localStorage.setItem(OOTB_UNDO_KEY, JSON.stringify({ at: new Date().toISOString(), label: st.source, unit: 'hours',
-      trackIds: extra.tracks.map((t) => t.id), showIds: extra.shows.map((s) => s.id), dates: extra.shows.map((s) => s.showDate), tracks: extra.tracks.length }));
-  } catch (e) { /* storage unavailable: the synced saved copies still allow a restore */ }
   db.shows = db.shows.concat(extra.shows);
   db.tracks = db.tracks.concat(extra.tracks);
-  saveDb();
+  if (!saveDb()) return;                       // the preview stays, so you can try again
+  storePut(OOTB_UNDO_KEY, JSON.stringify({ at: new Date().toISOString(), label: st.source, unit: 'hours',
+    trackIds: extra.tracks.map((t) => t.id), showIds: extra.shows.map((s) => s.id), dates: extra.shows.map((s) => s.showDate), tracks: extra.tracks.length }));   // for the undo button, on this device only
   renderAll();
   hrFound = [];
   $('#hr-preview').innerHTML = '<p class="small"><span class="status ok">' + icon('checkCircle') + 'Imported ' + extra.shows.length + ' hour' + (extra.shows.length === 1 ? '' : 's') + ' and ' + extra.tracks.length + ' tracks.</span> Use Source: ' + escapeHtml(st.source) + ' to see them.</p>';
@@ -7402,7 +8263,7 @@ let ccTimer = null;
 
 function ccSaved() { try { return JSON.parse(localStorage.getItem(CC_KEY) || '[]'); } catch (e) { return []; } }
 function ccRemember() {
-  try { localStorage.setItem(CC_KEY, JSON.stringify(ccSections().filter((s) => s.classList.contains('open')).map((s) => s.id))); } catch (e) { /* storage unavailable */ }
+  storePut(CC_KEY, JSON.stringify(ccSections().filter((s) => s.classList.contains('open')).map((s) => s.id)));
 }
 function ccSet(sec, open) {
   sec.classList.toggle('open', open);
@@ -7428,7 +8289,7 @@ function ccChip(id) {
     case 'connections': return spGetToken() ? 'Connected' : db.settings.spotifyClientId ? 'Not connected' : 'Not set up';
     case 'yt-connection': return db.settings.youtubeApiKey ? 'Key saved · ' + ytSearchesLeft() + ' left today' : 'No key saved';
     case 'yta-connection': return ytaGetToken() ? 'Connected' : 'Not connected';
-    case 'sync-connection': return syncState && syncState.on ? 'On · version ' + syncState.base : 'Off on this device';
+    case 'sync-connection': return syncOn() ? 'On · version ' + syncState.base : 'Off on this device';
     case 'ai-connection': return aiConfigured() ? 'Set up' : 'Not set up';
     default: return '';
   }
@@ -7502,12 +8363,9 @@ var pq = { active: false, src: '', name: '', ids: [], order: [], pos: 0, shuffle
   skipped: {}, fails: 0, endedFor: '', lastUpd: 0, lastPos: 0, dur: 0, paused: false, started: false, loadTimer: null, blocked: false };
 
 function pqPrefs() { try { return Object.assign({ prefer: 'yt', shuffle: false, repeat: false }, JSON.parse(localStorage.getItem(PQ_PREFS_KEY) || '{}')); } catch (e) { return { prefer: 'yt', shuffle: false, repeat: false }; } }
-function pqSavePrefs(change) { try { localStorage.setItem(PQ_PREFS_KEY, JSON.stringify(Object.assign({ prefer: pqPrefs().prefer, shuffle: pq.shuffle, repeat: pq.repeat }, change || {}))); } catch (e) { /* ignore */ } }
+function pqSavePrefs(change) { storePut(PQ_PREFS_KEY, JSON.stringify(Object.assign({ prefer: pqPrefs().prefer, shuffle: pq.shuffle, repeat: pq.repeat }, change || {}))); }
 function pqSave() {
-  try {
-    if (!pq.active) { localStorage.removeItem(PQ_KEY); return; }
-    localStorage.setItem(PQ_KEY, JSON.stringify({ src: pq.src, name: pq.name, ids: pq.ids, order: pq.order, pos: pq.pos }));
-  } catch (e) { /* storage unavailable */ }
+  storePut(PQ_KEY, pq.active ? JSON.stringify({ src: pq.src, name: pq.name, ids: pq.ids, order: pq.order, pos: pq.pos }) : null);
 }
 function pqSaved() { try { return JSON.parse(localStorage.getItem(PQ_KEY) || 'null'); } catch (e) { return null; } }
 
@@ -7520,13 +8378,13 @@ function pqKind(t) {
 }
 // The track ids of a source: 'pl:<id>', 'sel' or 'ai'.
 function pqSourceIds(src) {
-  if (src === 'sel') return db.selection.slice();
+  if (src === 'sel') return selRows().map((r) => (r.t ? r.t.id : null));
   if (src === 'ai') return db.aiResults ? db.aiResults.picks.map((p) => p.trackId) : [];
   const p = db.playlists.find((x) => 'pl:' + x.id === src);
   return p ? p.items.map((i) => i.trackId || null) : [];
 }
 function pqSourceName(src) {
-  if (src === 'sel') return 'Current selection';
+  if (src === 'sel') return plDraft ? 'Draft of ' + plDraft.name : 'Current selection';
   if (src === 'ai') return 'AI picks';
   const p = db.playlists.find((x) => 'pl:' + x.id === src);
   return p ? p.name : '(deleted playlist)';
@@ -7764,34 +8622,50 @@ document.querySelectorAll('img[data-logo-from]').forEach((img) => { const src = 
 (() => {
   const box = $('#resources'), key = STORE_KEY + '.resourcesOpen';
   try { if (localStorage.getItem(key) === '0') box.open = false; } catch (e) { /* storage unavailable */ }
-  box.addEventListener('toggle', () => { try { localStorage.setItem(key, box.open ? '1' : '0'); } catch (e) { /* ignore */ } });
+  box.addEventListener('toggle', () => storePut(key, box.open ? '1' : '0'));
 })();
 
-// Start-up
-fillSourceSelect($('#form-source'));
-if (dropStaleExports()) saveDb();   // one-time cleanup; also applied after a restore or a sync copy
-(() => {
+// Start-up. Nothing is read for editing, cleaned up, stored or synced before this tab knows whether it is the
+// writing tab. A read-only tab shows the library and its own draft exactly as they are stored.
+async function start() {
+  fillSourceSelect($('#form-source'));
+  $('#build-label').textContent = 'Version: ' + BUILD + '.';
+  renderRole();
+  const lock = await takeWriteLock();
+  const lib = loadDb();
+  if (lock === 'held' && lib) role.state = 'writer';
+  else { role.state = 'reader'; role.why = lib ? (lock === 'held' ? 'failed' : lock) : 'unreadable'; }
+  db = lib || emptyDb();
+  libNumCache = dupeCache = membershipCache = null;
+  syncState = syncLoad();
+  syncGate = syncGateLoad();
+  plDraftLoad();                               // an unsaved playlist edit from before the reload
+  if (canStart()) startCleanUp(); else normalizeSources(db);   // read-only: new names on screen only
+  renderAll();
+  let v = null;
+  try { v = localStorage.getItem(STORE_KEY + '.view'); } catch (e) { /* storage unavailable */ }
+  switchView(v && document.getElementById('view-' + v) ? v : 'songs');
+  renderRole();
+  renderWcpUndo();
+  renderSpotifyStatus();
+  spHandleRedirect();
+  if (currentView === 'creator') aiFetchUsage(true);
+  renderSyncSettings();
+  if (syncOn() && syncLive()) syncNow();
+  updateListJump();
+}
+function startCleanUp() {
+  if (dropStaleExports()) saveDb();            // one-time cleanup; also applied after a restore or a sync copy
   let off = false;
   try { off = localStorage.getItem(XPO_OFF_KEY) === '1'; } catch (e) { /* storage unavailable */ }
   if (off) return;
   const before = JSON.stringify(db);
   const n = normalizeSources(db);
-  if (!n) return;
-  try { localStorage.setItem(XPO_UNDO_KEY, JSON.stringify({ at: new Date().toISOString(), count: n, data: before })); } catch (e) { /* too large or unavailable */ }
-  saveDb();
-  setTimeout(() => toast('Renamed ' + n + ' XPN2 record' + (n === 1 ? '' : 's') + ' to XPoNential Radio. Undo is in Imports, Connections, etc. → Hourly playlists.', 'ok'), 400);
-})();
-renderAll();
-try {
-  const v = localStorage.getItem(STORE_KEY + '.view');
-  if (v && document.getElementById('view-' + v)) switchView(v); else switchView('songs');
-} catch (e) { switchView('songs'); }
-renderSpotifyStatus();
-spHandleRedirect();
-if (currentView === 'creator') aiFetchUsage(true);
-renderSyncSettings();
-if (syncState.on) syncNow();
-updateListJump();
+  if (!n || !saveDb()) return;
+  const undo = storePut(XPO_UNDO_KEY, JSON.stringify({ at: new Date().toISOString(), count: n, data: before }));   // may be too large to keep
+  setTimeout(() => toast('Renamed ' + n + ' XPN2 record' + (n === 1 ? '' : 's') + ' to XPoNential Radio.' + (undo ? ' Undo is in Imports, Connections, etc. → Hourly playlists.' : ''), 'ok'), 400);
+}
+start();
 </script>
 </body>
 </html>
