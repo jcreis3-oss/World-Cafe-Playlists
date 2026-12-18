@@ -88,6 +88,9 @@
   .sync-pill.busy { background: var(--blue-soft); color: var(--blue); border-color: var(--blue-line); }
   .sync-pill.warn { background: var(--amber-soft); color: #92400e; border-color: #fcd9a5; }
   #role-pill { vertical-align: middle; }
+  #role-pill.switch { background: #fff; color: var(--indigo); border-color: var(--indigo); border-radius: 8px; padding: 3px 10px; }
+  #role-pill.switch::before { content: "⇄ "; font-weight: 800; }
+  #role-pill.switch:hover, #role-pill.switch:focus-visible { background: var(--indigo); color: #fff; }
   .ro-bar { background: var(--amber-soft); border: 1px solid #fcd9a5; border-radius: 12px; padding: 12px 16px; margin: 0 0 16px; color: #92400e; font-size: 0.92rem; }
   .ro-bar .row { margin-top: 8px; }
   .finish-jobs { margin: 8px 0 12px 20px; font-size: 0.92rem; }
@@ -395,9 +398,9 @@
   .ootb-table .new { color: var(--spotify-text); font-weight: 700; }
   .ootb-table .skip { color: var(--muted); }
   .wcd-table .wcd-diff { color: #92400e; font-weight: 700; }
-  .wcd-table tr.wcd-tracks td { border-bottom: 1px solid var(--border); padding-top: 0; }
-  .wcd-table details summary { cursor: pointer; color: var(--indigo); font-weight: 600; font-size: 0.82rem; }
-  .wcd-table details ol { margin: 6px 0 4px 22px; display: grid; gap: 2px; font-size: 0.82rem; }
+  :is(.wcd-table, .imp-list) tr.wcd-tracks td { border-bottom: 1px solid var(--border); padding-top: 0; }
+  :is(.wcd-table, .imp-list) details summary { cursor: pointer; color: var(--indigo); font-weight: 600; font-size: 0.82rem; }
+  :is(.wcd-table, .imp-list) details ol { margin: 6px 0 4px 22px; display: grid; gap: 2px; font-size: 0.82rem; }
   .wcd-live { color: var(--wc-red); }
   .wcd-table td.pick { width: 28px; padding-right: 0; }
   .wcd-table td.pick input { width: 18px; height: 18px; accent-color: var(--indigo); }
@@ -435,6 +438,11 @@
   .status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; font-weight: 600; white-space: nowrap; }
   .status.ok { color: var(--spotify-text); }
   .status.search { color: var(--amber); }
+  .status.nov.sp { color: var(--spotify-text); }
+  .status.nov.yt { color: var(--yt-text); }
+  .status-set { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .stream.nov { font-family: inherit; line-height: inherit; cursor: help; color: #64748b; background: var(--pill); border-color: var(--border-strong); border-style: dashed; opacity: 0.6; filter: grayscale(1); }
+  .stream.nov:hover, .stream.nov:focus-visible { opacity: 0.85; border-color: #64748b; }
 
   .act { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; color: #334155; font-size: 0.88rem; font-weight: 600; cursor: pointer; padding: 6px 8px; border-radius: 7px; }
   .act:hover { background: var(--pill); color: var(--text); }
@@ -705,7 +713,19 @@
   .cc-group + .cc-sec.section { border-top-color: transparent; }
   .cc-head { display: flex; align-items: center; gap: 10px; padding: 12px 2px; cursor: pointer; user-select: none; border-radius: 8px; }
   .cc-head:focus-visible { outline: 3px solid rgba(79, 70, 229, 0.3); }
-  .cc-head h3 { flex: 1; margin: 0 !important; }
+  .cc-head h3 { flex: 1; margin: 0 !important; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cc-tog { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; border-radius: 6px; }
+  .cc-tog:focus-visible { outline: 3px solid rgba(79, 70, 229, 0.3); outline-offset: 2px; }
+  .cc-sec, .wcp-box { position: relative; }
+  .cc-i { position: relative; flex: none; width: 19px; height: 19px; padding: 0; border-radius: 50%; border: 1.5px solid currentColor; background: #fff; color: var(--indigo);
+    font: italic 800 12px/1 Georgia, 'Times New Roman', serif; cursor: pointer; display: inline-grid; place-items: center; vertical-align: middle;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25); transform: translateY(-3px); margin-left: 2px; }
+  .cc-i::after { content: ""; position: absolute; inset: -9px; }
+  .cc-i:hover, .cc-i.pinned, .cc-i[aria-expanded="true"] { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+  .cc-i:focus-visible { outline: 3px solid rgba(79, 70, 229, 0.35); outline-offset: 2px; }
+  .cc-pop { position: absolute; z-index: 40; width: min(560px, 100%); background: #fff; border: 1px solid var(--border-strong); border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18); padding: 12px 14px; font-size: 0.88rem; font-weight: 400; color: var(--text); text-transform: none; letter-spacing: normal; }
+  .cc-pop p { margin: 0 !important; color: var(--text); font-size: inherit; }
   .cc-chip { font-size: 0.72rem; font-weight: 700; color: #64748b; background: var(--pill); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
   .cc-chip.busy { color: #92400e; background: var(--amber-soft); }
   .cc-chev { width: 22px; height: 22px; flex: none; color: #64748b; transition: transform 0.15s; }
@@ -1194,13 +1214,13 @@
   <div class="modal wide">
     <div class="cc-top">
     <div class="modal-head"><h2 id="import-title">Imports, Connections, etc.</h2><button class="close-x" id="import-close" aria-label="Close">×</button></div>
-      <div class="cc-tools"><p class="cc-note">World Cafe daily shows, XPoNential Radio, AltRadio and Out of the Box can be imported here. The Sheet's CSV import still works too. <span id="build-label"></span></p><button type="button" class="cc-all" id="cc-all">Expand all</button></div>
+      <div class="cc-tools"><p class="cc-note">World Cafe daily shows, XPoNential Radio, AltRadio and Out of the Box can be imported here. There is also a CSV import feature. <span id="build-label"></span></p><button type="button" class="cc-all" id="cc-all">Expand all</button></div>
     </div>
     <div class="cc-group">Imports</div>
     <div class="section cc-sec" id="wcd-import">
-      <div class="cc-head" role="button" tabindex="0" aria-expanded="false" aria-controls="wcd-import-body"><h3 style="display:flex;align-items:center;gap:8px"><span class="src-tag wc">World Cafe</span> Daily shows from XPN</h3><span class="cc-chip" hidden></span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="cc-head"><h3 style="display:flex;align-items:center;gap:8px"><span class="cc-tog" role="button" tabindex="0" aria-expanded="false" aria-controls="wcd-import-body"><span class="src-tag wc">World Cafe</span> Daily shows from XPN</span><button type="button" class="cc-i" aria-label="About World Cafe daily shows from XPN" aria-expanded="false" aria-controls="wcd-import-info">i</button></h3><span class="cc-chip" hidden></span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="cc-pop" id="wcd-import-info" hidden><p>Adds World Cafe shows from the playlists XPN posts for each weekday show (back to 2019), in broadcast order, with live-session tracks marked. Shows already in your library are recognised by their songs, even when your Sheet has them a day apart, and are skipped; nothing already in your library is changed. You see the tracks before anything is saved.</p></div>
       <div class="cc-body" id="wcd-import-body" hidden>
-      <p>Adds World Cafe shows from the playlists XPN posts for each weekday show (back to 2019), in broadcast order, with live-session tracks marked. Shows already in your library are recognised by their songs, even when your Sheet has them a day apart, and are skipped; nothing already in your library is changed. You see the tracks before anything is saved.</p>
       <div class="ootb-modes" role="radiogroup" aria-label="Which shows">
         <label><input type="radio" name="wcd-mode" value="catchup" checked> <span id="wcd-catchup-text">Catch up since your newest World Cafe show</span></label>
         <label><input type="radio" name="wcd-mode" value="latest"> Latest <input type="number" id="wcd-n" value="5" min="1" max="23" inputmode="numeric" aria-label="Number of shows"> shows</label>
@@ -1214,8 +1234,8 @@
       <div id="wcd-progress" hidden><div class="ootb-bar"><span id="wcd-bar-fill"></span></div><div class="small" id="wcd-progress-text" role="status"></div></div>
       <div id="wcd-preview"></div>
       <div class="wcp-box" id="wcp-box">
-        <h4>Show pages on xpn.org</h4>
-        <p class="small">Links each World Cafe show in Show Archives to its featured-artist page on xpn.org (the segment article, not the playlist). Only pages XPN's site lists in its World Cafe category are used, matched by date (up to 3 days apart) and featured artist. New shows get their link when you import them; this finds links for shows already in your library. You see a preview first.</p>
+        <h4>Show pages on xpn.org<button type="button" class="cc-i" aria-label="About Show pages on xpn.org" aria-expanded="false" aria-controls="wcp-info">i</button></h4>
+        <div class="cc-pop" id="wcp-info" hidden><p class="small">Links each World Cafe show in Show Archives to its featured-artist page on xpn.org (the segment article, not the playlist). Only pages XPN's site lists in its World Cafe category are used, matched by date (up to 3 days apart) and featured artist. New shows get their link when you import them; this finds links for shows already in your library. You see a preview first.</p></div>
         <div class="row"><button class="btn btn-outline" id="wcp-check">Find show pages</button><button class="btn btn-soft" id="wcp-undo" hidden>Undo last show-page update</button></div>
         <div class="small" id="wcp-status" role="status"></div>
         <div id="wcp-preview"></div>
@@ -1223,9 +1243,9 @@
       </div>
     </div>
     <div class="section cc-sec" id="csv-import">
-      <div class="cc-head" role="button" tabindex="0" aria-expanded="false" aria-controls="csv-import-body"><h3>CSV import</h3><span class="cc-chip" hidden></span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="cc-head"><h3><span class="cc-tog" role="button" tabindex="0" aria-expanded="false" aria-controls="csv-import-body">CSV import</span><button type="button" class="cc-i" aria-label="About CSV import" aria-expanded="false" aria-controls="csv-import-info">i</button></h3><span class="cc-chip" hidden></span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="cc-pop" id="csv-import-info" hidden><p>Pick one or more CSV exports of your Sheet tabs: Playlists, AltRadio, Show_Archives, Saved_Playlists. Each file's format is detected automatically and you see a preview before anything is saved. Tracks already in the library (same artist + song + show date) are skipped, and Spotify / YouTube URLs are stored exactly as they appear in the file.</p></div>
       <div class="cc-body" id="csv-import-body" hidden>
-    <p>Pick one or more CSV exports of your Sheet tabs: Playlists, AltRadio, Show_Archives, Saved_Playlists. Each file's format is detected automatically and you see a preview before anything is saved. Tracks already in the library (same artist + song + show date) are skipped, and Spotify / YouTube URLs are stored exactly as they appear in the file.</p>
     <label class="file-drop" id="csv-drop">
       <span class="ico" data-icon="upload"></span>
       Tap to choose CSV files, or drop them here
@@ -1236,9 +1256,9 @@
       </div>
     </div>
     <div class="section cc-sec" id="ootb-import">
-      <div class="cc-head" role="button" tabindex="0" aria-expanded="false" aria-controls="ootb-import-body"><h3 style="display:flex;align-items:center;gap:8px"><span class="src-tag ootb">Out of the Box</span> Import from the WHRO archive</h3><span class="cc-chip" hidden></span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="cc-head"><h3 style="display:flex;align-items:center;gap:8px"><span class="cc-tog" role="button" tabindex="0" aria-expanded="false" aria-controls="ootb-import-body"><span class="src-tag ootb">Out of the Box</span> Import from the WHRO archive</span><button type="button" class="cc-i" aria-label="About Out of the Box: import from the WHRO archive" aria-expanded="false" aria-controls="ootb-import-info">i</button></h3><span class="cc-chip" hidden></span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="cc-pop" id="ootb-import-info" hidden><p>Adds Out of the Box playlists from WHRO's public archive (Mon–Thu 7–9 pm, Sat 1–5 pm ET, since 2019). Shows already in your library are skipped, and nothing already in your library is changed. You see a preview before anything is saved.</p></div>
       <div class="cc-body" id="ootb-import-body" hidden>
-      <p>Adds Out of the Box playlists from WHRO's public archive (Mon–Thu 7–9 pm, Sat 1–5 pm ET, since 2019). Shows already in your library are skipped, and nothing already in your library is changed. You see a preview before anything is saved.</p>
       <div class="ootb-modes" role="radiogroup" aria-label="What to import">
         <label><input type="radio" name="ootb-mode" value="latest" checked> Latest <input type="number" id="ootb-n" value="5" min="1" max="22" inputmode="numeric" aria-label="Number of shows"> shows</label>
         <label><input type="radio" name="ootb-mode" value="range"> Date range <input type="date" id="ootb-from" aria-label="From"> to <input type="date" id="ootb-to" aria-label="To"> <span class="small muted">(up to 31 days)</span></label>
@@ -1253,13 +1273,13 @@
       </div>
     </div>
     <div class="section cc-sec" id="hourly-import">
-      <div class="cc-head" role="button" tabindex="0" aria-expanded="false" aria-controls="hourly-import-body"><h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">Hourly playlists <span class="src-tag xpn2" id="hr-tag">XPoNential Radio</span></h3><span class="cc-chip" hidden></span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="cc-head"><h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="cc-tog" role="button" tabindex="0" aria-expanded="false" aria-controls="hourly-import-body">Hourly playlists <span class="src-tag xpn2" id="hr-tag">XPoNential Radio</span></span><button type="button" class="cc-i" aria-label="About Hourly playlists" aria-expanded="false" aria-controls="hourly-import-info">i</button></h3><span class="cc-chip" hidden></span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="cc-pop" id="hourly-import-info" hidden><p id="hr-intro">Adds XPoNential Radio playlists one hour at a time from XPN's public playlist page (US Eastern times, back to 2019). Hours already in your library are skipped, the hour still airing is left out, and nothing already in your library is changed. You see a preview before anything is saved.</p></div>
       <div class="cc-body" id="hourly-import-body" hidden>
       <div class="seg hr-switch" id="hr-station" role="tablist" aria-label="Station">
         <button class="seg-btn active" data-station="XPN2" role="tab">XPoNential Radio</button>
         <button class="seg-btn" data-station="AltRadio" role="tab">AltRadio</button>
       </div>
-      <p id="hr-intro">Adds XPoNential Radio playlists one hour at a time from XPN's public playlist page (US Eastern times, back to 2019). Hours already in your library are skipped, the hour still airing is left out, and nothing already in your library is changed. You see a preview before anything is saved.</p>
       <div class="ootb-warn" id="xpo-undo-note" hidden><span id="xpo-undo-text"></span> <button type="button" class="btn btn-soft btn-sm" id="xpo-undo">Undo the rename</button></div>
       <div class="ootb-warn" id="hr-relay-note" hidden>AltRadio needs the relay set up on this device (AI relay, above). XPoNential Radio works without it.</div>
       <div class="ootb-modes" role="radiogroup" aria-label="Which hours">
@@ -1277,9 +1297,9 @@
     </div>
     <div class="cc-group">Connections</div>
     <div class="section cc-sec" id="connections">
-      <div class="cc-head" role="button" tabindex="0" aria-expanded="false" aria-controls="connections-body"><h3 style="display:flex;align-items:center;gap:8px"><span class="ico" data-icon="spotify"></span>Spotify connection</h3><span class="cc-chip" hidden></span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="cc-head"><h3 style="display:flex;align-items:center;gap:8px"><span class="cc-tog" role="button" tabindex="0" aria-expanded="false" aria-controls="connections-body"><span class="ico" data-icon="spotify"></span>Spotify connection</span><button type="button" class="cc-i" aria-label="About Spotify connection" aria-expanded="false" aria-controls="connections-info">i</button></h3><span class="cc-chip" hidden></span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="cc-pop" id="connections-info" hidden><p>Paste the Client ID from your Spotify developer app once; it is saved in this browser only. Sign-in uses PKCE (no client secret), asks only for permission to create private playlists, and lasts about an hour in this tab.</p></div>
       <div class="cc-body" id="connections-body" hidden>
-      <p>Paste the Client ID from your Spotify developer app once; it is saved in this browser only. Sign-in uses PKCE (no client secret), asks only for permission to create private playlists, and lasts about an hour in this tab.</p>
       <div class="row">
         <input type="text" id="sp-client-id" placeholder="Spotify Client ID" autocomplete="off" spellcheck="false" style="flex:1 1 280px;width:auto;font-family:ui-monospace,Consolas,monospace">
         <button class="btn btn-indigo" id="sp-connect"><span class="ico" data-icon="spotify"></span>Connect</button>
@@ -1290,9 +1310,9 @@
       </div>
     </div>
     <div class="section cc-sec" id="yt-connection">
-      <div class="cc-head" role="button" tabindex="0" aria-expanded="false" aria-controls="yt-connection-body"><h3 style="display:flex;align-items:center;gap:8px"><span class="ico" data-icon="ytmusic"></span>YouTube API key</h3><span class="cc-chip" hidden></span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="cc-head"><h3 style="display:flex;align-items:center;gap:8px"><span class="cc-tog" role="button" tabindex="0" aria-expanded="false" aria-controls="yt-connection-body"><span class="ico" data-icon="ytmusic"></span>YouTube API key</span><button type="button" class="cc-i" aria-label="About YouTube API key" aria-expanded="false" aria-controls="yt-connection-info">i</button></h3><span class="cc-chip" hidden></span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="cc-pop" id="yt-connection-info" hidden><p>Paste the API key from your Google Cloud project once. It is used only to search YouTube (no sign-in), is saved in this browser only, and is never included in backups or written into the app file.</p></div>
       <div class="cc-body" id="yt-connection-body" hidden>
-      <p>Paste the API key from your Google Cloud project once. It is used only to search YouTube (no sign-in), is saved in this browser only, and is never included in backups or written into the app file.</p>
       <div class="row">
         <input type="text" id="yt-key" placeholder="YouTube Data API key" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other" style="flex:1 1 280px;width:auto;font-family:ui-monospace,Consolas,monospace;-webkit-text-security:disc">
         <button class="btn btn-indigo" id="yt-save">Save key</button>
@@ -1302,9 +1322,9 @@
       </div>
     </div>
     <div class="section cc-sec" id="yta-connection">
-      <div class="cc-head" role="button" tabindex="0" aria-expanded="false" aria-controls="yta-connection-body"><h3 style="display:flex;align-items:center;gap:8px"><span class="ico" data-icon="ytmusic"></span>YouTube account (playlist export)</h3><span class="cc-chip" hidden></span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="cc-head"><h3 style="display:flex;align-items:center;gap:8px"><span class="cc-tog" role="button" tabindex="0" aria-expanded="false" aria-controls="yta-connection-body"><span class="ico" data-icon="ytmusic"></span>YouTube account (playlist export)</span><button type="button" class="cc-i" aria-label="About YouTube account (playlist export)" aria-expanded="false" aria-controls="yta-connection-info">i</button></h3><span class="cc-chip" hidden></span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="cc-pop" id="yta-connection-info" hidden><p>Paste the OAuth Client ID from your Google Cloud project once; it is not a secret and is saved in this browser. Sign-in uses Google's own pop-up (no client secret), asks to manage your YouTube account so the app can create private playlists, and lasts about an hour in this tab. Works only while Google Advanced Protection is off; because the app is in Testing mode, Google asks you to re-approve about once a week.</p></div>
       <div class="cc-body" id="yta-connection-body" hidden>
-      <p>Paste the OAuth Client ID from your Google Cloud project once; it is not a secret and is saved in this browser. Sign-in uses Google's own pop-up (no client secret), asks to manage your YouTube account so the app can create private playlists, and lasts about an hour in this tab. Works only while Google Advanced Protection is off; because the app is in Testing mode, Google asks you to re-approve about once a week.</p>
       <div class="row">
         <input type="text" id="yta-client-id" placeholder="Google OAuth Client ID (…apps.googleusercontent.com)" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore="true" style="flex:1 1 280px;width:auto;font-family:ui-monospace,Consolas,monospace">
         <button class="btn btn-indigo" id="yta-connect"><span class="ico" data-icon="ytmusic"></span>Connect YouTube</button>
@@ -1313,9 +1333,9 @@
       </div>
     </div>
     <div class="section cc-sec" id="sync-connection">
-      <div class="cc-head" role="button" tabindex="0" aria-expanded="false" aria-controls="sync-connection-body"><h3 style="display:flex;align-items:center;gap:8px"><span class="ico" data-icon="radio"></span>Sync between devices</h3><span class="cc-chip" hidden></span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="cc-head"><h3 style="display:flex;align-items:center;gap:8px"><span class="cc-tog" role="button" tabindex="0" aria-expanded="false" aria-controls="sync-connection-body"><span class="ico" data-icon="radio"></span>Sync between devices</span><button type="button" class="cc-i" aria-label="About Sync between devices" aria-expanded="false" aria-controls="sync-connection-info">i</button></h3><span class="cc-chip" hidden></span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="cc-pop" id="sync-connection-info" hidden><p>Keeps your library, playlists and selection the same on your computer and phone, through your own Cloudflare Worker (it uses the AI relay address and token below, so set those up first on each device). The YouTube API key, the relay token, the Worker address and all sign-ins stay on each device and are never synced. The last 5 synced copies are kept, so a change can be undone.</p></div>
       <div class="cc-body" id="sync-connection-body" hidden>
-      <p>Keeps your library, playlists and selection the same on your computer and phone, through your own Cloudflare Worker (it uses the AI relay address and token below, so set those up first on each device). The YouTube API key, the relay token, the Worker address and all sign-ins stay on each device and are never synced. The last 5 synced copies are kept, so a change can be undone.</p>
       <div class="row">
         <label class="small muted" style="display:flex;align-items:center;gap:8px">This device's name <input type="text" id="sync-device" maxlength="30" style="width:150px"></label>
       </div>
@@ -1337,9 +1357,9 @@
       </div>
     </div>
     <div class="section cc-sec" id="ai-connection">
-      <div class="cc-head" role="button" tabindex="0" aria-expanded="false" aria-controls="ai-connection-body"><h3 style="display:flex;align-items:center;gap:8px"><span class="ico" data-icon="sparkles" style="color:var(--amber)"></span>AI relay (playlist builder)</h3><span class="cc-chip" hidden></span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="cc-head"><h3 style="display:flex;align-items:center;gap:8px"><span class="cc-tog" role="button" tabindex="0" aria-expanded="false" aria-controls="ai-connection-body"><span class="ico" data-icon="sparkles" style="color:var(--amber)"></span>AI relay (playlist builder)</span><button type="button" class="cc-i" aria-label="About AI relay (playlist builder)" aria-expanded="false" aria-controls="ai-connection-info">i</button></h3><span class="cc-chip" hidden></span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="cc-pop" id="ai-connection-info" hidden><p>The AI Playlist Builder talks to your own Cloudflare Worker, which holds the Ollama key. Paste the Worker address and the app token once. Both are saved in this browser only; the token is never included in backups or written into the app file.</p></div>
       <div class="cc-body" id="ai-connection-body" hidden>
-      <p>The AI Playlist Builder talks to your own Cloudflare Worker, which holds the Ollama key. Paste the Worker address and the app token once. Both are saved in this browser only; the token is never included in backups or written into the app file.</p>
       <div class="row">
         <input type="text" id="ai-url" placeholder="Worker address (https://…workers.dev)" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other" style="flex:1 1 280px;width:auto;font-family:ui-monospace,Consolas,monospace">
       </div>
@@ -1353,9 +1373,9 @@
     </div>
     <div class="cc-group">Backup &amp; restore</div>
     <div class="section cc-sec" id="backup-data">
-      <div class="cc-head" role="button" tabindex="0" aria-expanded="false" aria-controls="backup-data-body"><h3>Backup &amp; restore</h3><span class="cc-chip" hidden></span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="cc-head"><h3><span class="cc-tog" role="button" tabindex="0" aria-expanded="false" aria-controls="backup-data-body">Backup &amp; restore</span><button type="button" class="cc-i" aria-label="About Backup &amp; restore" aria-expanded="false" aria-controls="backup-data-info">i</button></h3><span class="cc-chip" hidden></span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+      <div class="cc-pop" id="backup-data-info" hidden><p>Your library lives in this browser only; your phone and computer each keep their own copy. Download a backup to save it, and restore it on another device.</p></div>
       <div class="cc-body" id="backup-data-body" hidden>
-      <p>Your library lives in this browser only; your phone and computer each keep their own copy. Download a backup to save it, and restore it on another device.</p>
       <div class="row">
         <button class="btn btn-outline" id="btn-backup"><span class="ico" data-icon="download"></span>Download backup</button>
         <label class="btn btn-outline"><span class="ico" data-icon="upload"></span>Restore from backup<input type="file" id="restore-file" accept=".json,application/json" hidden></label>
@@ -1431,11 +1451,11 @@
       <div class="form-group"><label for="form-song">Song Title</label><input type="text" id="form-song" required></div>
       <div class="form-group"><label for="form-album">Album</label><input type="text" id="form-album"></div>
       <div class="form-group"><label for="form-source">Source</label><select id="form-source"></select></div>
-      <div class="form-group bc-only"><label for="form-date">Show Date</label><input type="date" id="form-date" required></div>
+      <div class="form-group"><label for="form-date" id="form-date-label">Show Date</label><input type="date" id="form-date" required></div>
       <div class="form-group bc-only"><label for="form-airtime">Air Time</label><input type="text" id="form-airtime" placeholder="e.g. 1:00-2:00 PM ET"></div>
       <div class="form-group full bc-only"><label for="form-guest">Featured Guest</label><input type="text" id="form-guest"></div>
-      <div class="form-group bc-only"><label for="form-type">Performance Type</label>
-        <select id="form-type"><option>Studio Track</option><option>Live Session (*)</option></select></div>
+      <div class="form-group"><label for="form-type">Performance Type</label>
+        <select id="form-type"><option value="Studio Track">Studio Track</option><option value="Live Session (*)" id="form-type-live">Live Session (*)</option></select></div>
       <div class="form-group bc-only"><label for="form-status">Link Status</label>
         <select id="form-status"><option>Verified Direct</option><option>Search Query</option></select></div>
       <div class="form-group full"><label for="form-spotify">Spotify URL</label><input type="text" inputmode="url" autocomplete="off" spellcheck="false" id="form-spotify" placeholder="https://open.spotify.com/track/…">
@@ -1621,7 +1641,7 @@ function saveDb(strict) {
    writing tab, then reload the other one.
    canStart(): new changes may begin here.   canStore(): work that is already running may still save.
    ========================================================= */
-const BUILD = 'One-writer test build 4.1';
+const BUILD = 'World Cafe Vault 4.2';   // the app build shown in Imports; not a library, storage or sync version
 const WRITE_LOCK = STORE_KEY + '.writer';
 const role = { state: 'starting', why: '', seen: false };   // starting, writer, finishing, finished, reader, lost
 const canStart = () => role.state === 'writer';
@@ -1638,7 +1658,7 @@ const ROLE_WHY = {
 };
 function refusedText() {
   if (role.state === 'starting') return 'Nothing was changed: the app is still starting.';
-  if (role.state === 'finishing' || role.state === 'finished') return 'Nothing was changed: you pressed Finish here in this tab.';
+  if (role.state === 'finishing' || role.state === 'finished') return 'Nothing was changed: you pressed Switch tabs in this tab.';
   if (role.state === 'lost') return 'Nothing was saved: this tab has stopped saving. ' + ROLE_WHY[role.why];
   return 'Nothing was changed: this tab is read-only. ' + ROLE_WHY[role.why];
 }
@@ -1799,9 +1819,10 @@ function renderRole() {
   document.body.classList.toggle('ro', !canStart());
   const b = $('#role-pill');
   b.hidden = role.state === 'starting';
-  b.textContent = canStart() ? 'Finish here' : role.state === 'finishing' ? 'Finishing…' : role.state === 'finished' ? 'Finished' : 'Read-only';
-  b.className = 'sync-pill' + (canStart() ? '' : ' warn');
-  b.title = canStart() ? 'This is the editing tab. Press this before you switch to another tab.' : 'This tab cannot change the library';
+  b.textContent = canStart() ? 'Switch tabs' : role.state === 'finishing' ? 'Finishing…' : role.state === 'finished' ? 'Finished' : 'Read-only';
+  b.className = 'sync-pill' + (canStart() ? ' switch' : ' warn');
+  b.title = canStart() ? 'This is the editing tab. Use this before moving your edits to another World Cafe Vault tab.' : 'This tab cannot change the library';
+  if (canStart()) b.setAttribute('aria-haspopup', 'dialog'); else b.removeAttribute('aria-haspopup');
   const bar = $('#ro-bar'), lost = role.state === 'lost';
   bar.hidden = !lost && role.state !== 'reader';
   if (!bar.hidden) {
@@ -1809,7 +1830,7 @@ function renderRole() {
       (lost ? 'Your last change here may not be saved. Close every other World Cafe Vault tab, then reload this one. The backup button downloads the library as this tab last saved it.'
         : role.why === 'unreadable' ? 'Nothing is saved or synced here. Check your backups before you clear this browser\'s data.'
         : 'You can browse, filter, play, copy and back up here, but nothing is saved or synced.' +
-          (role.why === 'taken' ? ' To switch: press <b>Finish here</b> in the editing tab, close that tab when it says it is done, then reload this one.' : '')) +
+          (role.why === 'taken' ? ' To switch: press <b>Switch tabs</b> in the editing tab, close that tab when it says it is ready, then reload this one.' : '')) +
       (plDraft ? ' Your unsaved draft of "' + escapeHtml(plDraft.name) + '" is kept in this tab.' : '') +
       (role.seen ? ' <b>The library has changed since this tab loaded it: reload to see it.</b>' : '') + '</p>' +
       '<div class="row"><button type="button" class="btn btn-outline btn-sm" data-role="reload">Reload this tab</button>' +
@@ -1819,13 +1840,20 @@ function renderRole() {
 }
 
 /* ---------- Finish here: before switching to another tab ---------- */
-let finishAsk = false, finishNote = '';
+let finishAsk = false, finishNote = '', switchAsk = false;
 function renderFinish() {
-  const open = finishAsk || role.state === 'finishing' || role.state === 'finished';
+  if (!canStart()) switchAsk = false;
+  const open = switchAsk || finishAsk || role.state === 'finishing' || role.state === 'finished';
   $('#finish-modal').classList.toggle('open', open);
   if (!open) return;
   let title, html;
-  if (finishAsk) {
+  if (switchAsk) {                             // only an explanation: nothing has changed yet
+    title = 'Switch tabs';
+    html = '<p>Use this before moving your edits to another World Cafe Vault tab in this browser. When this tab is ready, close it and reload the other tab.</p>' +
+      '<p>This tab then stops taking new changes and finishes the work it has running. If you have an unsaved playlist draft, you are asked about it first.</p><div class="modal-actions">' +
+      '<button type="button" class="btn btn-soft" data-fin="keep">Keep editing</button>' +
+      '<button type="button" class="btn btn-indigo" data-fin="go">Get this tab ready</button></div>';
+  } else if (finishAsk) {
     title = 'You have an unsaved draft';
     html = '<p>Your changes to "' + escapeHtml(plDraft ? plDraft.name : '') + '" are not saved yet.</p><div class="modal-actions">' +
       '<button type="button" class="btn btn-soft" data-fin="back">Keep editing</button>' +
@@ -1864,13 +1892,15 @@ async function finishHere() {
 }
 document.addEventListener('click', (e) => {
   const f = e.target.closest('[data-fin]'), r = e.target.closest('[data-role]');
-  if (e.target.closest('#role-pill') && canStart()) finishHere();
+  if (e.target.closest('#role-pill') && canStart() && !switchAsk) { switchAsk = true; renderFinish(); $('#finish-body [data-fin="keep"]').focus(); }
   if (r) { if (r.dataset.role === 'reload') location.reload(); else backup(); }
   if (!f) return;
   const what = f.dataset.fin;
   if (what === 'reload') location.reload();
   if (what === 'stop') { spBulk.cancel = ytState.cancel = true; renderFinish(); }
   if (what === 'back') { finishAsk = false; renderFinish(); }
+  if (what === 'keep') { switchAsk = false; renderFinish(); $('#role-pill').focus(); }
+  if (what === 'go') { switchAsk = false; renderFinish(); finishHere(); }
   if (what === 'discard' || what === 'save') {
     finishAsk = false;
     if (what === 'discard') plEnd(); else plSaveEdit();
@@ -1878,6 +1908,8 @@ document.addEventListener('click', (e) => {
     if (plDraft) plShowDraft(); else { plRefresh(); finishHere(); }   // not saved: the message says why
   }
 });
+
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && switchAsk) { e.preventDefault(); $('#finish-body [data-fin="keep"]').click(); } });
 
 // Something outside this tab changed the stored library.
 window.addEventListener('storage', (e) => {
@@ -2367,13 +2399,21 @@ function showDateLabel(t) { return t.showLabel || labelFromIso(t.showDate); }
 function dateSource(t, raw) { return [raw ? (t.showLabel || t.showDate) : showDateLabel(t), t.source].filter(Boolean).join(' · '); }
 function archiveKey(t) { return isHourlySource(t.source) ? t.source + '|' + t.showDate + '|*' : broadcastKey(t); }
 
+// "No version" is your own choice in Resolve links (a manual mark of kind 'none'), kept apart for each service.
+// It wins over whatever link a row still holds, so older rows that kept a search link show the same way.
+function noVersion(t, k) { const m = t[k === 'sp' ? 'spotifyManual' : 'youtubeManual']; return !!m && m.kind === 'none'; }
+const NOV_SAY = { sp: 'No Spotify direct song link could be found.', yt: 'No YouTube direct song link could be found.' };
 function streamLinks(t) {
-  const sp = safeUrl(t.spotifyUrl), yt = safeUrl(t.youtubeUrl);
+  const nsp = noVersion(t, 'sp'), nyt = noVersion(t, 'yt');
+  const sp = nsp ? '' : safeUrl(t.spotifyUrl), yt = nyt ? '' : safeUrl(t.youtubeUrl);
   const spSearch = t.linkStatus !== VERIFIED;
-  return (sp ? '<a class="stream sp' + (spSearch ? ' search' : '') + '" href="' + escapeHtml(sp) + '" target="_blank" rel="noopener noreferrer" title="' + (spSearch ? 'Spotify search' : 'Spotify track') + '">' +
+  // A marked service gets a dimmed button that only says why (no tab, no player).
+  const nov = (k, label) => '<button type="button" class="stream ' + k + ' nov" data-nov="' + k + '" title="No ' + (k === 'sp' ? 'Spotify' : 'YouTube') +
+    ' version (set by you in Resolve links)">' + icon(k === 'sp' ? 'spotify' : 'ytmusic') + label + '</button>';
+  return (nsp ? nov('sp', 'Spotify') : '') + (sp ? '<a class="stream sp' + (spSearch ? ' search' : '') + '" href="' + escapeHtml(sp) + '" target="_blank" rel="noopener noreferrer" title="' + (spSearch ? 'Spotify search' : 'Spotify track') + '">' +
       icon('spotify') + 'Spotify<span class="ext">' + ICON.external + '</span></a>' : '') +
     (yt ? '<a class="stream yt" href="' + escapeHtml(yt) + '" target="_blank" rel="noopener noreferrer" title="YouTube Music">' +
-      icon('ytmusic') + 'YT Music<span class="ext">' + ICON.external + '</span></a>' : '');
+      icon('ytmusic') + 'YT Music<span class="ext">' + ICON.external + '</span></a>' : '') + (nyt ? nov('yt', 'YT Music') : '');
 }
 
 // Display only: which services have a direct link (Spotify: verified track link; YouTube: a video link).
@@ -2386,6 +2426,17 @@ function statusText(t) {
 function statusHtml(t, cls) {
   const d = linkState(t);
   const c = cls ? ' ' + cls : '';
+  const nsp = noVersion(t, 'sp'), nyt = noVersion(t, 'yt');
+  if (nsp || nyt) {
+    // A marked service is never reported as a search; the other one shows what it really has.
+    const no = (k) => '<span class="status nov ' + k + c + '">' + (k === 'sp' ? 'No Spotify Version' : 'No YouTube Version') + '</span>';
+    const other = (k) => {
+      const svc = '<span class="svc ' + k + '">' + (k === 'sp' ? 'Spotify' : 'YouTube') + '</span>';
+      return d[k] ? '<span class="status ok' + c + '">' + icon('checkCircle') + 'Verified Direct – ' + svc + '</span>'
+        : '<span class="status search' + c + '">' + icon('searchSmall') + 'Search Query – ' + svc + '</span>';
+    };
+    return '<span class="status-set">' + (nsp ? no('sp') : other('sp')) + (nyt ? no('yt') : other('yt')) + '</span>';
+  }
   if (d.sp && d.yt) return '<span class="status ok' + c + '">' + icon('checkCircle') + 'Verified Direct</span>';
   const svc = d.sp ? ' – <span class="svc yt">YouTube</span>' : d.yt ? ' – <span class="svc sp">Spotify</span>' : '';
   return '<span class="status search' + c + '">' + icon('searchSmall') + 'Search Query' + svc + '</span>';
@@ -2569,7 +2620,7 @@ function renderShows() {
   });
   const list = [...groups.values()].sort((a, b) => b.showDate.localeCompare(a.showDate) || hourStartFromLabel(b.airTime) - hourStartFromLabel(a.airTime) || b.airTime.localeCompare(a.airTime));
   if (!list.length) {
-    $('#show-cards').innerHTML = '<div class="card panel muted">' + ($('#f-source').value === USER_ADDED ? 'User Added songs have no show date, so they don\'t appear in Show Archives. Find them in Song Explorer.' : 'No broadcasts yet. Import your Sheet CSVs to fill the archive.') + '</div>';
+    $('#show-cards').innerHTML = '<div class="card panel muted">' + ($('#f-source').value === USER_ADDED ? 'User Added songs are not broadcasts, so they don\'t appear in Show Archives, even with a show date. Find them in Song Explorer.' : 'No broadcasts yet. Import your Sheet CSVs to fill the archive.') + '</div>';
     return;
   }
   $('#show-cards').innerHTML = list.map((g) => {
@@ -2800,6 +2851,14 @@ function syncTrackFormMode() {
   const ua = $('#form-source').value === USER_ADDED;
   $('#track-form').classList.toggle('ua', ua);
   $('#form-notes-label').textContent = ua ? 'Notes' : 'Broadcast Notes';
+  // User Added: the show date is optional and starts empty. A broadcast needs one, so switching to a broadcast
+  // source fills in the usual default; switching back removes that default again if it was not changed.
+  const d = $('#form-date');
+  if (!ua && !d.value) d.value = d.dataset.auto = $('#f-date').value || todayIso();
+  else if (ua && d.dataset.auto && d.value === d.dataset.auto) d.value = d.dataset.auto = '';
+  d.required = !ua;
+  $('#form-date-label').textContent = ua ? 'Show Date (optional)' : 'Show Date';
+  $('#form-type-live').textContent = ua ? 'Live Session' : 'Live Session (*)';
   $('#btn-save-track').textContent = ua ? 'Save Song' : 'Save Track';
   if (ua) $('#form-album').placeholder = 'Leave blank for a single'; else $('#form-album').removeAttribute('placeholder');
 }
@@ -2812,15 +2871,17 @@ function openTrackModal(track, preset) {
   $('#form-album').value = track ? track.album || '' : '';
   if (broadcastEdit) fillSourceSelect($('#form-source'), track.source, BROADCAST_SOURCES);
   else fillSourceSelect($('#form-source'), track ? track.source : USER_ADDED);
-  $('#form-date').value = track ? track.showDate : ($('#f-date').value || todayIso());
+  $('#form-date').value = track ? track.showDate || '' : '';
+  $('#form-date').dataset.auto = '';
   $('#form-airtime').value = track ? track.airTime || '' : '';
   $('#form-guest').value = track ? track.featuredGuest || '' : '';
   $('#form-type').value = track ? track.type : STUDIO;
   $('#form-status').value = track ? track.linkStatus : SEARCH;
-  $('#form-spotify').value = track ? track.spotifyUrl || '' : '';
-  $('#form-youtube').value = track ? track.youtubeUrl || '' : '';
+  $('#form-spotify').value = track && !noVersion(track, 'sp') ? track.spotifyUrl || '' : '';
+  $('#form-youtube').value = track && !noVersion(track, 'yt') ? track.youtubeUrl || '' : '';
+  $('#form-spotify').placeholder = track && noVersion(track, 'sp') ? 'No Spotify version (set by you). Paste a song link to set one.' : 'https://open.spotify.com/track/…';
+  $('#form-youtube').placeholder = track && noVersion(track, 'yt') ? 'No YouTube version (set by you). Paste a video link to set one.' : 'https://music.youtube.com/…';
   $('#form-notes').value = track ? track.notes || '' : '';
-  if (track && !track.showDate) $('#form-date').value = $('#f-date').value || todayIso();   // if it is switched to a broadcast source
   syncTrackFormMode();
   $('#track-modal').classList.add('open');
   const focusId = preset && preset.artist && !track ? '#form-song' : '#form-artist';
@@ -2835,7 +2896,7 @@ async function saveTrackFromForm(ev) {
   const artist = $('#form-artist').value.trim();
   const song = $('#form-song').value.trim().replace(/\s*\*+\s*$/, '');
   const ua = $('#form-source').value === USER_ADDED;
-  const showDate = ua ? '' : $('#form-date').value;
+  const showDate = $('#form-date').value;   // optional for User Added songs: the exact calendar day picked, or none
   if (!artist || !song || (!ua && !showDate)) { toast(ua ? 'Artist and song title are required.' : 'Artist, song and show date are required.', 'error'); return; }
   const existing = id ? db.tracks.find((t) => t.id === id) : null;
   if (ua && !existing) {
@@ -2849,7 +2910,8 @@ async function saveTrackFromForm(ev) {
   // Spotify: a changed link must be one song (same checks as the paste box); it is stored in the usual
   // open.spotify.com/track form and marked Set by you. A search link or an empty field goes back to automatic.
   let spSet = null, spBack = false;
-  if (!existing || spotifyUrl !== (existing.spotifyUrl || '')) {
+  if (!spotifyUrl && existing && noVersion(existing, 'sp')) spotifyUrl = '';   // still no Spotify version: nothing is filled in
+  else if (!existing || spotifyUrl !== (existing.spotifyUrl || '')) {
     if (!spotifyUrl || /^(https?:\/\/)?(open|play)\.spotify\.com\/search\b/i.test(spotifyUrl)) {
       if (!spotifyUrl) spotifyUrl = spotifySearchUrl(artist, song);
       spBack = !!existing;
@@ -2862,7 +2924,8 @@ async function saveTrackFromForm(ev) {
   // YouTube: an unchanged field is kept exactly. A changed link must be one video (same checks as the paste box);
   // it is stored as a YouTube Music link and marked Set by you. A search link or an empty field goes back to automatic.
   let ytSet = null, ytBack = false;
-  if (!existing || youtubeUrl !== (existing.youtubeUrl || '')) {
+  if (!youtubeUrl && existing && noVersion(existing, 'yt')) youtubeUrl = '';   // still no YouTube version: nothing is filled in
+  else if (!existing || youtubeUrl !== (existing.youtubeUrl || '')) {
     if (!youtubeUrl || /^(https?:\/\/)?(www\.|music\.|m\.)?youtube\.com\/(search|results)\b/i.test(youtubeUrl)) {
       if (!youtubeUrl) youtubeUrl = youtubeSearchUrl(artist, song);
       ytBack = !!existing;
@@ -2879,7 +2942,7 @@ async function saveTrackFromForm(ev) {
   const fields = {
     artist, song, album: $('#form-album').value.trim(), source: $('#form-source').value,
     showDate, showLabel: labelFromIso(showDate), airTime: ua ? '' : $('#form-airtime').value.trim(),
-    featuredGuest: ua ? '' : $('#form-guest').value.trim(), type: ua ? STUDIO : $('#form-type').value, linkStatus,
+    featuredGuest: ua ? '' : $('#form-guest').value.trim(), type: $('#form-type').value, linkStatus,
     spotifyUrl, youtubeUrl, notes: $('#form-notes').value.trim()
   };
   if (ytSet) fields.youtubeUrl = existing ? existing.youtubeUrl : youtubeSearchUrl(artist, song);
@@ -2919,14 +2982,19 @@ async function deleteTrack(id) {
     t.song + ' – ' + t.artist + '\n' + dateSource(t, true) +
     (inPlaylists ? '\n\nIt appears in ' + inPlaylists + ' saved playlist(s); it will be kept there as text.' : ''), 'Delete');
   if (!ok || !mayStore()) return;
+  if (libDeleteTrack(t)) toast('Track deleted');
+}
+// After its confirmation. Returns whether the library without it was stored (if not, nothing changed).
+function libDeleteTrack(t) {
+  const id = t.id;
   // Keep playlist entries readable even after the track is gone.
   db.playlists.forEach((p) => p.items.forEach((i) => {
     if (i.trackId === id) { delete i.trackId; i.artist = t.artist; i.song = t.song; }
   }));
   db.tracks = db.tracks.filter((x) => x.id !== id);
-  if (!saveDb()) return;
+  if (!saveDb()) return false;
   renderAll();
-  toast('Track deleted');
+  return true;
 }
 
 /* =========================================================
@@ -3409,7 +3477,7 @@ $('#ar-result').addEventListener('click', (e) => {
 });
 
 const openImport = () => { $('#import-modal').classList.add('open'); ccOnOpen(); };
-const closeImport = () => $('#import-modal').classList.remove('open');
+const closeImport = () => { ccInfoHide(); $('#import-modal').classList.remove('open'); };
 $('#btn-import').addEventListener('click', openImport);
 $('#import-close').addEventListener('click', closeImport);
 $('#import-modal').addEventListener('click', (e) => { if (e.target.id === 'import-modal') closeImport(); });
@@ -5201,7 +5269,7 @@ const ML = {
     snap: (t) => ({ previousUrl: t.youtubeUrl }),
     snapOf: (m) => ({ previousUrl: m.previousUrl }),
     setLink: (t, id) => { t.youtubeUrl = ytWatchUrl(id); },
-    setNone: (t) => { if (ytVideoId(t.youtubeUrl)) t.youtubeUrl = youtubeSearchUrl(t.artist, t.song); },
+    setNone: (t) => { t.youtubeUrl = ''; },   // no active link; the one before is kept in the marker for Undo
     restore: (t, m) => { t.youtubeUrl = m.previousUrl || youtubeSearchUrl(t.artist, t.song); },
     reset: (t) => { t.youtubeUrl = youtubeSearchUrl(t.artist, t.song); },
     newReview: () => ({ runAt: new Date().toISOString(), scope: ytScopeLabel(), results: [], remaining: [] }),
@@ -5241,7 +5309,7 @@ const ML = {
     snap: (t) => ({ previousUrl: t.spotifyUrl, previousStatus: t.linkStatus, previousNotes: t.notes || '' }),
     snapOf: (m) => ({ previousUrl: m.previousUrl, previousStatus: m.previousStatus, previousNotes: m.previousNotes }),
     setLink: (t, id) => { t.spotifyUrl = spTrackUrl(id); t.linkStatus = VERIFIED; t.notes = (t.notes || '').replace(SEARCH_ONLY_NOTE, '').trim(); },
-    setNone: (t) => { if (isDirectSpotify(t.spotifyUrl)) t.spotifyUrl = spotifySearchUrl(t.artist, t.song); t.linkStatus = SEARCH; },
+    setNone: (t) => { t.spotifyUrl = ''; t.linkStatus = SEARCH; },   // no active link; the one before is kept in the marker for Undo
     restore: (t, m) => {
       t.spotifyUrl = m.previousUrl || spotifySearchUrl(t.artist, t.song);
       t.linkStatus = m.previousStatus || (isDirectSpotify(t.spotifyUrl) ? VERIFIED : SEARCH);
@@ -5300,7 +5368,7 @@ function mlRowFor(S, id) {
   if (!r) { r = { trackId: id, outcome: 'none' }; rv.results.push(r); }
   return r;
 }
-// kind: 'link' (with an id) or 'none' (no version on this service; keeps a search link).
+// kind: 'link' (with an id) or 'none' (no version on this service; the active link is cleared).
 function mlSetManual(S, t, kind, id) {
   const m0 = t[S.mark];
   const snap = m0 ? S.snapOf(m0) : S.snap(t);
@@ -5427,13 +5495,85 @@ function mlHandleClick(S, btn) {
   const change = !/^(edit|e-cancel)$/.test(act);
   if (change && !mayStart()) return true;
   const panel = Object.assign({}, S.edit);
+  // Tracks that this action gives their second "no version" mark (either service can be second).
+  const other = S.key === 'sp' ? 'yt' : 'sp';
+  const second = act === 'e-none' ? [t].concat(mlOtherTargets(S, t)).filter((x) => !noVersion(x, S.key) && noVersion(x, other)).map((x) => x.id) : [];
+  const at = second.length ? [...document.querySelectorAll('#resolve-body [data-track]')].indexOf(holder) : -1;   // where focus goes after the delete question
   mlSaid = [];
   const res = mlEditAction(S, act, t);
   if (change) { if (saveDb()) mlSaid.forEach((m) => toast(m[0], m[1])); else { Object.assign(S.edit, panel); renderResolve(); return true; } }
   renderAll();
   renderResolve();
   if (res === 'focus') { const i = $('#yte-input'); if (i) { i.focus({ preventScroll: true }); i.closest('[data-track]').scrollIntoView({ block: 'center' }); } }
+  if (second.length) nvOfferDelete(second, at);
   return true;
+}
+
+// Asked once per track, right after its second mark is stored; one question at a time, never for other plays together.
+const nvQueue = [];
+let nvBusy = false, nvAt = -1;
+// While a delete question is open, keyboard focus stays in it: Tab and Shift+Tab cycle through its buttons and no key reaches the page behind it.
+let nvTrap = false, nvEsc = false;
+const nvShown = (el) => !!(el && el.isConnected && el.getClientRects().length);
+window.addEventListener('keydown', (e) => {
+  if (!nvTrap) return;
+  const box = $('#confirm-modal');
+  if (e.key === 'Escape') nvEsc = true;   // Escape also closes Resolve links (its own Escape handler runs after the question closes)
+  if (e.key === 'Tab') {
+    e.preventDefault(); e.stopImmediatePropagation();
+    const b = [...box.querySelectorAll('button')].filter(nvShown), i = b.indexOf(document.activeElement);
+    (i < 0 ? b[0] : b[(i + (e.shiftKey ? b.length - 1 : 1)) % b.length]).focus();
+  } else if (!box.contains(e.target) && e.key !== 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); $('#confirm-cancel').focus(); }
+}, true);
+window.addEventListener('focusin', (e) => { if (nvTrap && !$('#confirm-modal').contains(e.target)) $('#confirm-cancel').focus(); }, true);
+// After a delete question: the track's row in Resolve links, else the row now in its place, else a Resolve links control, else the Resolve links button.
+function nvFocusBack(id) {
+  const rm = $('#resolve-modal'), esc = nvEsc;
+  nvEsc = false;
+  if (!esc && rm.classList.contains('open')) {
+    const rows = [...rm.querySelectorAll('#resolve-body [data-track]')].filter(nvShown);
+    const row = rows.find((r) => r.dataset.track === id) || rows[Math.min(Math.max(nvAt, 0), rows.length - 1)];
+    const to = (row && [...row.querySelectorAll('button, a[href]')].find(nvShown)) ||
+      [...rm.querySelectorAll('#resolve-body button, #resolve-switch .seg-btn.active, .close-x')].find(nvShown);
+    if (to) { to.focus(); return; }
+  }
+  if (nvShown($('#btn-resolve'))) $('#btn-resolve').focus();
+}
+function nvDetail(t) {
+  return [dateSource(t, true), t.airTime, t.airedAt ? 'aired ' + t.airedAt : '', t.position ? 'Show #' + t.position : '', 'library #' + libNum(t)].filter(Boolean).join(' · ');
+}
+async function nvOfferDelete(ids, at) {
+  ids.forEach((id) => { if (!nvQueue.includes(id)) nvQueue.push(id); });
+  if (at !== undefined) nvAt = at;
+  if (nvBusy) return;
+  nvBusy = true;
+  try {
+    while (nvQueue.length) {
+      const t = trackById(nvQueue.shift());
+      if (!t || !noVersion(t, 'sp') || !noVersion(t, 'yt')) continue;
+      const exact = JSON.stringify(t);
+      const n = db.playlists.filter((p) => p.items.some((i) => i.trackId === t.id)).length;
+      nvTrap = true; nvEsc = false;
+      const asked = confirmDialog('Delete this track from the library?',
+        'You have now marked both "No Spotify version" and "No YouTube version" for:\n' + t.song + ' – ' + t.artist + '\n' + nvDetail(t) +
+        (n ? '\n\nIt appears in ' + n + ' saved playlist' + (n === 1 ? '' : 's') + '. Deleting the library track keeps those playlist entries as plain text and removes their link to the library record.' : '') +
+        '\n\nKeep track leaves it in your library with both marks.', 'Delete track', false, 'Keep track');
+      $('#confirm-cancel').focus();
+      let yes = false;
+      try { yes = await asked; } finally { nvTrap = false; }
+      if (yes) nvDelete(t, exact);
+      nvFocusBack(t.id);
+    }
+  } finally { nvBusy = false; nvTrap = false; }
+}
+// Checked again after you confirm: the same record, both marks, no playlist draft open, and this tab can still start
+// new changes. A deletion is a new change, so it is refused once you pressed Switch tabs, even while running work may still save.
+function nvDelete(t, exact) {
+  const now = trackById(t.id);
+  if (!now || JSON.stringify(now) !== exact || !noVersion(now, 'sp') || !noVersion(now, 'yt')) { toast('Not deleted: this track changed while the question was open.', 'error'); return; }
+  if (!mayStart() || plBusy('delete tracks')) return;
+  if (libDeleteTrack(now)) toast('Deleted "' + now.song + '" from the library', 'ok');
+  renderResolve();
 }
 
 // ---------- manual mode (no key, no sign-in, no searches) ----------
@@ -7038,7 +7178,7 @@ function closePlayer() {
 function markPlaying() {
   document.querySelectorAll('.stream.playing').forEach((a) => a.classList.remove('playing'));
   if (!player.trackId) return;
-  document.querySelectorAll('[data-id="' + CSS.escape(player.trackId) + '"] .stream.' + player.kind).forEach((a) => a.classList.add('playing'));
+  document.querySelectorAll('[data-id="' + CSS.escape(player.trackId) + '"] .stream.' + player.kind + ':not(.nov)').forEach((a) => a.classList.add('playing'));
 }
 
 // Keep the selection bar, the top/bottom buttons and toasts above the dock, and give the page
@@ -7146,6 +7286,8 @@ $('#player-dock .pd-head').addEventListener('dblclick', (e) => {
 
 // Plain clicks on direct links play in the dock; everything else behaves as before.
 document.addEventListener('click', (e) => {
+  const nv = e.target.closest('.stream.nov');
+  if (nv) { e.preventDefault(); toast(NOV_SAY[nv.dataset.nov]); return; }
   const a = e.target.closest('a.stream');
   if (!a || e.defaultPrevented) return;
   if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;   // new tab / window as usual
@@ -7310,11 +7452,12 @@ function renderOotbPreview() {
     const status = x.error ? '<span class="skip">Could not read (' + escapeHtml(x.error) + ')</span>'
       : x.exists ? '<span class="skip">Already in library, skipped</span>'
       : !n ? '<span class="skip">No playlist posted yet</span>' : '<span class="new">New</span>';
-    return '<tr><td>' + escapeHtml(labelFromIso(x.iso)) + '</td><td>' + escapeHtml(ootbSlot(x.iso)) + '</td><td>' + n + '</td><td>' + status + '</td></tr>';
+    return '<tr><td>' + escapeHtml(labelFromIso(x.iso)) + '</td><td>' + escapeHtml(ootbSlot(x.iso)) + '</td><td>' + n + '</td><td>' + status + '</td></tr>' +
+      (!x.error && !x.exists && n ? importTracksRow(x.rows, 4) : '');
   }).join('');
   const pct = Math.min(100, Math.round(after / SYNC_SIZE_LIMIT * 100));
   box.innerHTML =
-    '<table class="ootb-table"><thead><tr><th>Show</th><th>Time</th><th>Tracks</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<table class="ootb-table imp-list"><thead><tr><th>Show</th><th>Time</th><th>Tracks</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table>' +
     (dupes.length ? '<div class="ootb-warn">' + dupes.length + ' track' + (dupes.length === 1 ? ' matches' : 's match') + ' a track from another source on the same date (for example "' + escapeHtml(dupes[0].song) + '"). They will still be imported.</div>' : '') +
     '<div class="small">Library size after import: <b>' + mb(after) + '</b> of ' + mb(SYNC_SIZE_LIMIT) + ' (now ' + mb(before) + ')</div>' +
     '<div class="ootb-meter" aria-hidden="true"><span class="' + (over ? 'over' : '') + '" style="width:' + pct + '%"></span></div>' +
@@ -8169,6 +8312,13 @@ function hrBuild() {
   return { shows, tracks };
 }
 
+// The tracks one show or hour would add, in import order, under its row (closed until you open it; display only).
+function importTracksRow(rows, cols) {
+  return '<tr class="wcd-tracks"><td colspan="' + cols + '"><details><summary>Show the ' + rows.length + ' track' + (rows.length === 1 ? '' : 's') + '</summary><ol>' +
+    rows.map((r) => '<li><b>' + escapeHtml(r.song) + '</b> · ' + escapeHtml(r.artist) + (r.album ? ' <span class="muted">· ' + escapeHtml(r.album) + '</span>' : '') + '</li>').join('') +
+    '</ol></details></td></tr>';
+}
+
 // Same artist + song on the same date from another source (apostrophes ignored: "Cant" = "Can't").
 function looseDupKey(t) { return spKey(t.artist, t.song) + '|' + t.showDate; }
 function crossSourceDupes(extra, source) {
@@ -8195,10 +8345,11 @@ function renderHrPreview() {
     error: '<span class="skip">Could not read (' + escapeHtml(x.error || '') + ')</span>'
   }[x.state]);
   const rows = hrFound.map((x) => '<tr><td>' + escapeHtml(labelFromIso(x.date)) + '<br><span class="small muted hr-when">' + escapeHtml(x.label) + '</span>' +
-    (x.program ? '<br><span class="small muted">' + escapeHtml(x.program) + '</span>' : '') + '</td><td>' + (x.rows.length || (x.state === 'new' ? 0 : '–')) + '</td><td>' + status(x) + '</td></tr>').join('');
+    (x.program ? '<br><span class="small muted">' + escapeHtml(x.program) + '</span>' : '') + '</td><td>' + (x.rows.length || (x.state === 'new' ? 0 : '–')) + '</td><td>' + status(x) + '</td></tr>' +
+    (x.state === 'new' && x.rows.length ? importTracksRow(x.rows, 3) : '')).join('');
   const pct = Math.min(100, Math.round(after / SYNC_SIZE_LIMIT * 100));
   box.innerHTML =
-    '<table class="ootb-table hr-table"><thead><tr><th>Hour</th><th>Tracks</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<table class="ootb-table hr-table imp-list"><thead><tr><th>Hour</th><th>Tracks</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table>' +
     (dupes.length ? '<div class="ootb-warn">' + dupes.length + ' track' + (dupes.length === 1 ? ' matches' : 's match') + ' a track from another source on the same date (for example "' + escapeHtml(dupes[0].song) + '"). They will still be imported.</div>' : '') +
     '<div class="small">Library size after import: <b>' + mb(after) + '</b> of ' + mb(SYNC_SIZE_LIMIT) + ' (now ' + mb(before) + ')</div>' +
     '<div class="ootb-meter" aria-hidden="true"><span class="' + (over ? 'over' : '') + '" style="width:' + pct + '%"></span></div>' +
@@ -8267,7 +8418,7 @@ function ccRemember() {
 }
 function ccSet(sec, open) {
   sec.classList.toggle('open', open);
-  sec.querySelector('.cc-head').setAttribute('aria-expanded', open ? 'true' : 'false');
+  sec.querySelector('.cc-tog').setAttribute('aria-expanded', open ? 'true' : 'false');
   sec.querySelector('.cc-body').hidden = !open;
 }
 // Work in progress or a preview waiting to be imported or cleared.
@@ -8329,6 +8480,10 @@ function ccOnOpen() {
 }
 
 $('#import-modal').addEventListener('click', (e) => {
+  const info = e.target.closest('.cc-i');
+  if (info) { if (ccInfo && ccInfo.btn === info && ccInfo.pinned) ccInfoHide(); else ccInfoShow(info, true); return; }
+  if (e.target.closest('.cc-pop')) return;
+  if (ccInfo && ccInfo.pinned) ccInfoHide();   // a click anywhere else closes a pinned pop-up (and does what it does)
   const head = e.target.closest('.cc-head');
   if (head) { ccToggle(head.closest('.cc-sec')); return; }
   if (e.target.id === 'cc-all') {
@@ -8339,9 +8494,55 @@ $('#import-modal').addEventListener('click', (e) => {
   }
 });
 $('#import-modal').addEventListener('keydown', (e) => {
-  const head = e.target.closest && e.target.closest('.cc-head');
+  const head = e.target.closest && e.target.closest('.cc-tog');
   if (head && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ccToggle(head.closest('.cc-sec')); }
 });
+
+/* Section introductions: the small (i) after a heading. Pointing at it (or keyboard focus) shows the text while
+   you stay; a click, tap, Enter or Space pins it open until you click it again, click elsewhere, press Escape or
+   close the window. It never opens or closes the section. */
+let ccInfo = null;
+const ccPopOf = (btn) => document.getElementById(btn.getAttribute('aria-controls'));
+function ccInfoShow(btn, pinned) {
+  if (ccInfo && ccInfo.btn !== btn) ccInfoHide();
+  ccPopOf(btn).hidden = false;
+  btn.setAttribute('aria-expanded', 'true');
+  btn.classList.toggle('pinned', !!pinned);
+  ccInfo = { btn, pinned: !!pinned };
+}
+function ccInfoHide() {
+  if (!ccInfo) return;
+  ccPopOf(ccInfo.btn).hidden = true;
+  ccInfo.btn.setAttribute('aria-expanded', 'false');
+  ccInfo.btn.classList.remove('pinned');
+  ccInfo = null;
+}
+$('#import-modal').addEventListener('pointerover', (e) => {
+  const b = e.target.closest('.cc-i');
+  if (b && e.pointerType !== 'touch' && !(ccInfo && (ccInfo.pinned || ccInfo.btn === b))) ccInfoShow(b, false);
+});
+$('#import-modal').addEventListener('pointerout', (e) => {
+  if (!ccInfo || ccInfo.pinned || e.pointerType === 'touch' || !e.target.closest('.cc-i, .cc-pop')) return;
+  const to = e.relatedTarget, pop = ccPopOf(ccInfo.btn);
+  if (to && (ccInfo.btn.contains(to) || pop.contains(to))) return;
+  if (document.activeElement === ccInfo.btn && ccInfo.btn.matches(':focus-visible')) return;   // the keyboard preview stays
+  ccInfoHide();
+});
+let ccQuiet = null;   // the (i) that Escape is handing focus back to: no preview for that focus
+$('#import-modal').addEventListener('focusin', (e) => {
+  const b = e.target.closest && e.target.closest('.cc-i');
+  if (b && b !== ccQuiet && b.matches(':focus-visible') && !(ccInfo && ccInfo.pinned)) ccInfoShow(b, false);
+});
+$('#import-modal').addEventListener('focusout', (e) => { if (ccInfo && !ccInfo.pinned && e.target === ccInfo.btn) ccInfoHide(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !ccInfo || $('#confirm-modal').classList.contains('open')) return;
+  const btn = ccInfo.btn;
+  ccInfoHide();
+  e.preventDefault(); e.stopImmediatePropagation();   // Escape closes the pop-up, not the window
+  if (!btn.isConnected) return;
+  ccQuiet = btn;
+  try { btn.focus(); } finally { ccQuiet = null; }
+}, true);
 // Update the chips the moment a check starts or a CSV preview appears, not on the next timer tick.
 ['#ootb-check', '#hr-check'].forEach((sel) => $(sel).addEventListener('click', () => setTimeout(ccRefresh, 0)));
 $('#csv-files').addEventListener('change', () => setTimeout(ccRefresh, 400));
