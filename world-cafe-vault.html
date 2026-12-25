@@ -677,6 +677,30 @@
   .selbar .clear { background: transparent; color: #cbd5e1; }
 
   /* ---------- Modals ---------- */
+  .oa-h { margin: 14px 0 6px; font-size: 0.95rem; }
+  .oa-list { list-style: none; border: 1px solid var(--border); border-radius: 10px; max-height: 300px; overflow-y: auto; margin: 8px 0 0; }
+  .oa-list.short { max-height: 190px; }
+  .oa-list.flat { max-height: none; }
+  .oa-list li, .oa-pl { border-bottom: 1px solid #eef1f5; }
+  .oa-list > :last-child { border-bottom: none; }
+  .oa-list label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 9px 12px; font-size: 0.88rem; cursor: pointer; flex: 1; min-width: 0; }
+  .oa-list label.plain { cursor: default; }
+  .oa-list .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .oa-list input { width: 18px; height: 18px; flex: none; padding: 0; accent-color: var(--indigo); }
+  .oa-pl { display: flex; align-items: center; }
+  .oa-pl .t > span { display: block; }
+  .oa-pl > a { padding: 9px 12px; font-size: 0.82rem; white-space: nowrap; }
+  .oa-group { background: #f8fafc; padding: 6px 12px; font-size: 0.76rem; font-weight: 700; color: #475569; border-bottom: 1px solid #eef1f5; }
+  .oa-tag { font-size: 0.76rem; color: var(--amber); font-weight: 600; }
+  .oa-why { flex-basis: 100%; padding-left: 28px; color: var(--muted); font-size: 0.8rem; }
+  .oa-note { background: #f1f5f9; border-radius: 10px; padding: 10px 12px; margin: 10px 0; font-size: 0.86rem; overflow-wrap: anywhere; }
+  .oa-note.warn { background: var(--amber-soft); color: #92400e; }
+  .oa-note.bad { background: #fef2f2; color: #991b1b; }
+  .oa-note .row { margin-top: 8px; }
+  .modal p.oa-bad { color: var(--danger); }
+  .modal p.oa-busy { font-weight: 600; margin: 10px 0; }
+  #oa-title:focus { outline: none; }
+  #oa-body p { margin: 8px 0; }
   .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
   .modal-backdrop.open { display: flex; }
   .modal { background: var(--card); border-radius: 16px; width: 100%; max-width: 620px; max-height: calc(100vh - 32px); overflow-y: auto; padding: 24px; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25); }
@@ -1129,6 +1153,7 @@
           <button class="btn btn-soft btn-sm" id="btn-clear-sel">Clear selection</button>
           <button class="btn btn-outline btn-sm" id="btn-sp-export"><span class="ico" data-icon="spotify"></span>Export to Spotify</button>
           <button class="btn btn-outline btn-sm" id="btn-yt-export"><span class="ico" data-icon="ytmusic"></span>Export to YouTube</button>
+          <button class="btn btn-outline btn-sm" id="btn-oa"><span class="ico" data-icon="listMusic"></span>Add to an online playlist…</button>
         </div>
         <h3>Plain-text export (Artist - Song)</h3>
         <p class="lead">Paste into Soundiiz or anywhere else.</p>
@@ -1417,6 +1442,14 @@
   </div>
 </div>
 
+<!-- Add songs to a playlist that is already online -->
+<div class="modal-backdrop" id="oa-modal" role="dialog" aria-modal="true" aria-labelledby="oa-title">
+  <div class="modal">
+    <div class="modal-head"><h2 id="oa-title" tabindex="-1" style="display:flex;align-items:center;gap:10px"><span class="ico" data-icon="listMusic"></span>Add to an online playlist</h2><button type="button" class="close-x" id="oa-close" data-oa="close" aria-label="Close">×</button></div>
+    <div id="oa-body"></div>
+  </div>
+</div>
+
 <!-- Find duplicates (placed before the track dialog so Edit opens on top of it) -->
 <div class="modal-backdrop" id="dupes-modal" role="dialog" aria-modal="true" aria-labelledby="dupes-title">
   <div class="modal wide">
@@ -1644,7 +1677,7 @@ function saveDb(strict) {
    writing tab, then reload the other one.
    canStart(): new changes may begin here.   canStore(): work that is already running may still save.
    ========================================================= */
-const BUILD = 'World Cafe Vault 4.3';   // the app build shown in Imports; not a library, storage or sync version
+const BUILD = 'World Cafe Vault 4.4';   // the app build shown in Imports; not a library, storage or sync version
 const WRITE_LOCK = STORE_KEY + '.writer';
 const role = { state: 'starting', why: '', seen: false };   // starting, writer, finishing, finished, reader, lost
 const canStart = () => role.state === 'writer';
@@ -1784,6 +1817,10 @@ ytRun = writeAction('YouTube link search', ytRun);
 ytExport = writeAction('YouTube export', ytExport);
 ytRetryFailed = writeAction('YouTube export', ytRetryFailed);
 ytDeleteExport = writeAction('Deleting a YouTube playlist', ytDeleteExport);
+oaPreview = writeAction('Reading an online playlist', oaPreview);
+oaRun = writeAction('Adding to an online playlist', oaRun);
+oaCheck = writeAction('Reading an online playlist', oaCheck);
+oaForget = writeAction('Removing a note', oaForget);
 aiRun = writeAction('AI playlist suggestions', aiRun);
 ootbImport = writeAction('Show import', ootbImport);
 ootbUndo = writeAction('Undoing an import', ootbUndo);
@@ -1806,7 +1843,7 @@ const CHANGE_CONTROLS = ['.row-check', '#chk-all', '.ct-check', '[data-act]', '#
   '#ai-run', '#ai-use', '#ai-add', '#ai-clear', '#ai-results [data-op]', '#selbar-add', '#selbar-clear', '[data-add-pl]',
   '#import-modal .cc-body :is(button, input, select, .file-drop, label.btn):not(#btn-backup)',
   '#resolve-body :is(button, input, select):not(#rs-cancel, #yt-cancel)',
-  '#sp-export-body :is(button, input):not([data-close])', '#yt-export-body :is(button, input):not([data-close])'].join(', ');
+  '#btn-oa', '#oa-body :is(button, input, select):not([data-oa="close"])', '#sp-export-body :is(button, input):not([data-close])', '#yt-export-body :is(button, input):not([data-close])'].join(', ');
 ['click', 'mousedown', 'keydown', 'change', 'submit', 'dragstart', 'drop'].forEach((type) => document.addEventListener(type, (e) => {
   if (canStart() || !e.target.closest || !e.target.closest(CHANGE_CONTROLS)) return;
   if (type === 'keydown' && /^(Tab|Escape|Shift|Control|Alt|Meta|Arrow.*|Page.*)$/.test(e.key)) return;
@@ -2766,6 +2803,7 @@ function renderCreator() {
       '<button class="btn btn-outline btn-sm" data-pl="edit">' + icon('pencil') + (plDraft && plDraft.playlistId === p.id ? 'Continue editing' : 'Edit playlist') + '</button>' +
       '<button class="btn btn-outline btn-sm" data-pl="load">Load into selection</button>' +
       '<button class="btn btn-outline btn-sm" data-pl="copy">Copy text</button>' +
+      '<button class="btn btn-outline btn-sm" data-pl="online">Add to an online playlist…</button>' +
       '<button class="btn btn-soft btn-sm" data-pl="delete" style="color:var(--danger)">Delete</button></div></div></details>';
   }).join('');
   pqRender();
@@ -3369,7 +3407,6 @@ $('#dupes-body').addEventListener('change', (e) => {
 });
 
 /* ---------- Add Song by Artist: look the artist up on Spotify or YouTube, then add a song ---------- */
-const AR_YT_UNITS = 100;   // one search.list call (type=channel)
 let arBusy = false, arSeq = 0;
 function arService() { return document.querySelector('input[name="ar-svc"]:checked').value; }
 function arNotes() {
@@ -3415,7 +3452,7 @@ async function arSpotify(name) {
 async function arYouTube(name) {
   const params = new URLSearchParams({ part: 'snippet', type: 'channel', maxResults: '10', q: name, key: db.settings.youtubeApiKey });
   const res = await fetch(YT_SEARCH_URL + '?' + params, { referrerPolicy: 'no-referrer-when-downgrade' });
-  if (canStore()) { ytAddUnits(AR_YT_UNITS); saveDb(); }
+  if (canStore()) { ytCountSearch(); saveDb(); }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error((data.error && data.error.message) || ('HTTP ' + res.status));
   const k = arKey(name);
@@ -3524,6 +3561,7 @@ $('#saved-playlists').addEventListener('click', async (e) => {
   const p = db.playlists.find((x) => x.id === card.dataset.id);
   if (!p) return;
   const act = btn.dataset.pl;
+  if (act === 'online') { openOnlineAdd('pl:' + p.id); return; }
   if (act === 'up' || act === 'down') {
     e.preventDefault();
     const i = db.playlists.indexOf(p);
@@ -3707,7 +3745,7 @@ function renderPlEdit() {
   bar.hidden = foot.hidden = !on;
   $('#pl-save-row').style.display = on ? 'none' : '';
   $('#btn-clear-sel').style.display = on ? 'none' : '';
-  ['#btn-sp-export', '#btn-yt-export'].forEach((s) => { $(s).disabled = on; $(s).title = on ? 'Save your changes or stop editing to export' : ''; });
+  ['#btn-sp-export', '#btn-yt-export', '#btn-oa'].forEach((s) => { $(s).disabled = on; $(s).title = on ? 'Save your changes or stop editing to export' : ''; });
   if (!on) { bar.innerHTML = foot.innerHTML = ''; return; }
   const name = escapeHtml(plDraft.name), dirty = plDirty(), empty = !plDraft.rows.length, state = plTargetState();
   const save = '<button type="button" class="btn btn-indigo" data-pe="save"' + (dirty && !empty && state === 'ok' ? '' : ' disabled') + '>Save changes to "' + name + '"</button>';
@@ -4072,16 +4110,20 @@ function randomString(len) {
   return b64url(a).slice(0, len);
 }
 
-async function spConnect() {
+// forAdd: asked for from "Add to an online playlist", with what to reopen there. Once Spotify has granted those
+// permissions, every Connect on this device asks for them again, so a normal reconnect does not drop them.
+async function spConnect(forAdd) {
   const clientId = (db.settings.spotifyClientId || '').trim();
   if (!/^[0-9a-f]{32}$/i.test(clientId)) { toast('Paste your 32-character Spotify Client ID first.', 'error'); $('#sp-client-id').focus(); return; }
   const verifier = randomString(64);
   const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
   const state = randomString(16);
-  sessionStorage.setItem(SP_FLOW_KEY, JSON.stringify({ verifier, state, view: currentView }));
+  sessionStorage.setItem(SP_FLOW_KEY, JSON.stringify({ verifier, state, view: currentView, add: forAdd || null }));
+  let full = !!forAdd;
+  try { full = full || localStorage.getItem(SP_FULL_KEY) === '1'; } catch (e) { /* storage unavailable */ }
   const params = new URLSearchParams({
     client_id: clientId, response_type: 'code', redirect_uri: spRedirectUri(),
-    code_challenge_method: 'S256', code_challenge: challenge, scope: SP_SCOPE, state
+    code_challenge_method: 'S256', code_challenge: challenge, scope: full ? OA_SP_SCOPES.join(' ') : SP_SCOPE, state
   });
   location.assign('https://accounts.spotify.com/authorize?' + params);
 }
@@ -4095,7 +4137,7 @@ async function spHandleRedirect() {
   sessionStorage.removeItem(SP_FLOW_KEY);
   history.replaceState(null, '', spRedirectUri());
   if (flow && flow.view) switchView(flow.view);
-  if (q.has('error')) { toast('Spotify sign-in was cancelled (' + q.get('error') + ').', 'error'); return; }
+  if (q.has('error')) { toast('Spotify sign-in was cancelled (' + q.get('error') + ').', 'error'); if (flow) oaResume(flow.add); return; }
   if (!flow || flow.state !== q.get('state')) { toast('Spotify sign-in could not be verified. Please click Connect again.', 'error'); return; }
   try {
     const res = await fetch('https://accounts.spotify.com/api/token', {
@@ -4108,15 +4150,20 @@ async function spHandleRedirect() {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error_description || data.error || ('HTTP ' + res.status));
-    spSetToken({ accessToken: data.access_token, expiresAt: Date.now() + data.expires_in * 1000 });
+    spSetToken({ accessToken: data.access_token, expiresAt: Date.now() + data.expires_in * 1000, scope: data.scope || '' });
     const me = await spApi('/me');
     spSetToken(Object.assign(spGetToken(), { user: me.display_name || me.id, userId: me.id }));
     toast('Connected to Spotify as ' + (me.display_name || me.id), 'ok');
+    let full = !!flow.add;
+    try { full = full || localStorage.getItem(SP_FULL_KEY) === '1'; } catch (e) { /* storage unavailable */ }
+    if (oaSpGranted(spGetToken())) storePut(SP_FULL_KEY, '1');
+    else if (full) toast('Spotify did not grant everything needed to add songs to existing playlists. That stays off until you reconnect.', 'error');
   } catch (e) {
     spSetToken(null);
     toast('Spotify sign-in failed: ' + e.message, 'error');
   }
   renderSpotifyStatus();
+  oaResume(flow.add);
 }
 
 async function spApi(path, opts = {}, attempt = 0) {
@@ -4155,7 +4202,7 @@ function renderSpotifyStatus() {
   if (document.activeElement !== input) input.value = db.settings.spotifyClientId || '';
   $('#sp-status').innerHTML = tok
     ? '<span class="status ok">' + icon('checkCircle') + 'Connected as ' + escapeHtml(tok.user || 'Spotify user') +
-      ' · until ' + escapeHtml(new Date(tok.expiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) + '</span>'
+      ' · until ' + escapeHtml(new Date(tok.expiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) + (oaSpGranted(tok) ? ' · can add to existing playlists' : '') + '</span>'
     : '<span class="muted">' + (db.settings.spotifyClientId ? 'Not connected.' : 'Paste your Client ID to begin.') + '</span>';
   $('#sp-connect').hidden = !!tok;
   $('#sp-disconnect').hidden = !tok;
@@ -4848,7 +4895,7 @@ document.addEventListener('keydown', (e) => {
    The key lives only in this browser's settings and is left out of backups.
    ========================================================= */
 const YT_PAUSE_MS = 500;
-const YT_DAILY_SEARCHES = 100; // 10,000 units / 100 per search.list call
+const YT_DAILY_SEARCHES = 100; // search.list has its own allowance: 100 calls a day
 const YT_SEARCH_URL = 'https://www.googleapis.com/youtube/v3/search';
 
 function ytVideoId(url) {
@@ -4858,13 +4905,29 @@ function ytVideoId(url) {
 
 // Quota resets at midnight Pacific time.
 function pacificDay() { return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' }); }
-// Usage is tracked in quota units: search.list = 100, videos.list (length check) = 1, daily limit 10,000.
+// Two allowances per Pacific day: 100 searches, and 10,000 units for everything else (reads 1, writes 50).
+// ytQuota holds this count. ytUsage is the count of version 4.3 and earlier (a search = 100 units); it is kept up
+// so that a device still on 4.3 stays right. Those versions replace ytUsage as a whole, so nothing new goes in it.
+// What ytUsage has beyond ytQuota was used by such a device. It cannot be split, so it counts against both.
 const YT_DAILY_UNITS = 10000;
-function ytUnitsToday() { const u = db.settings.ytUsage; return u && u.day === pacificDay() ? (u.units ?? (u.count || 0) * 100) : 0; }
-function ytAddUnits(n) { if (canStore()) db.settings.ytUsage = { day: pacificDay(), units: ytUnitsToday() + n }; }
-function ytUsedToday() { return Math.round(ytUnitsToday() / 100); }
-function ytSearchesLeft() { return Math.max(0, Math.floor((YT_DAILY_UNITS - ytUnitsToday()) / 100)); }
-function ytCountSearch() { ytAddUnits(100); }
+function ytTally() {
+  const day = pacificDay(), u = db.settings.ytUsage, q = db.settings.ytQuota;
+  const old = u && u.day === day ? (u.units ?? (u.count || 0) * 100) : 0;
+  const own = q && q.day === day ? { searches: q.searches || 0, units: q.units || 0 } : { searches: 0, units: 0 };
+  const extra = Math.max(0, old - own.searches * 100 - own.units);
+  return { old, own, searches: own.searches + Math.ceil(extra / 100), units: own.units + extra };
+}
+function ytCount(units, searches) {
+  if (!canStore()) return;
+  const n = ytTally(), day = pacificDay();
+  db.settings.ytQuota = { day, searches: n.own.searches + searches, units: n.own.units + units };
+  db.settings.ytUsage = { day, units: n.old + units + searches * 100 };
+}
+function ytAddUnits(n) { ytCount(n, 0); }
+function ytCountSearch() { ytCount(0, 1); }
+function ytUnitsLeft() { return Math.max(0, YT_DAILY_UNITS - ytTally().units); }
+function ytUsedToday() { return ytTally().searches; }
+function ytSearchesLeft() { return Math.max(0, YT_DAILY_SEARCHES - ytTally().searches); }
 
 function renderYtStatus() {
   const has = !!db.settings.youtubeApiKey;
@@ -5016,7 +5079,6 @@ function ytScopeTracks() {
   return rsScopeTracks().filter((t) => !ytVideoId(t.youtubeUrl) && !t.youtubeManual && !searched.has(t.id));
 }
 function ytScopeLabel() { return rsScopeLabel(); }
-const YT_UNITS_PER_TRACK = 101; // one search (100) + one length check (1)
 
 async function ytSearch(q) {
   const params = new URLSearchParams({ part: 'snippet', type: 'video', maxResults: '10', videoCategoryId: '10', q, key: db.settings.youtubeApiKey });
@@ -5066,7 +5128,7 @@ async function ytRun(ids) {
   renderResolve();
   for (let i = 0; i < list.length; i++) {
     if (ytState.cancel) { ytState.stopReason = 'Stopped by you.'; break; }
-    if (YT_DAILY_UNITS - ytUnitsToday() < YT_UNITS_PER_TRACK) { ytState.stopReason = 'quota'; break; }
+    if (!ytSearchesLeft() || !ytUnitsLeft()) { ytState.stopReason = 'quota'; break; }
     const t = list[i];
     // set by you while the run was going: never searched, never changed
     if (t.youtubeManual) { rv.remaining = rv.remaining.filter((x) => x !== t.id); continue; }
@@ -5740,6 +5802,7 @@ function ytaInitClient() {
       toast('Connected to YouTube', 'ok');
       renderYtaStatus();
       if ($('#yt-export-modal').classList.contains('open')) renderYtExport();
+      if (oa && oa.step === 'pick') { delete oa.lists.yt; oaRender(); oaLoad(); }
     },
     error_callback: (err) => { toast('YouTube sign-in closed' + (err && err.type ? ' (' + err.type + ')' : ''), 'error'); renderYtaStatus(); }
   });
@@ -5833,7 +5896,7 @@ function renderYtExport(status) {
   const base = $('#pl-name').value.trim() || 'World Cafe Vault';
   const connected = !!ytaGetToken();
   const cost = ytExportCost(direct.length);
-  const left = Math.max(0, YT_DAILY_UNITS - ytUnitsToday());
+  const left = ytUnitsLeft();
   body.innerHTML =
     '<div class="form-group"><label for="ytx-name">Playlist name</label><input type="text" id="ytx-name" value="' + escapeHtml(base + ' – ' + todayIso()) + '"></div>' +
     '<p><b>' + sel.length + '</b> selected: <b>' + direct.length + '</b> with direct YouTube links will be added in order' +
@@ -5987,6 +6050,528 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#con
 
 $('#btn-import').addEventListener('click', () => { renderSpotifyStatus(); renderYtStatus(); renderYtaStatus(); });
 $('#yt-clear').addEventListener('click', () => { if (!mayStart()) return; delete db.settings.youtubeApiKey; if (!saveDb()) return; renderYtStatus(); toast('YouTube API key removed from this browser'); });
+
+/* =========================================================
+   Add songs to a playlist that is already online (Spotify or YouTube).
+   Only adds: the same playlist keeps its ID, link, songs and order. oaPost() is the only function here that sends
+   anything, and it can only add. It is never repeated by the app: after any doubt the playlist is read again.
+   The online playlist is always read in full before an add is offered, and again just before it is sent. The app's
+   own records only label the list of playlists.
+   ========================================================= */
+const OA_SENT_KEY = STORE_KEY + '.sentAdds';       // per device: songs sent to an online playlist but not seen there yet
+const SP_FULL_KEY = STORE_KEY + '.spAddScopes';    // per device: Connect asks Spotify for the permissions below
+const OA_SP_SCOPES = ['playlist-read-private', 'playlist-modify-private', 'playlist-modify-public'];
+const OA_SP_MAX = 100;                             // one Spotify request
+const OA_WAITS = [2000, 5000];                     // pauses before reading again when a sent song is not visible yet
+const OA_TIMEOUT = 30000;
+const OA_NAME = { sp: 'Spotify', yt: 'YouTube' };
+let oa = null;                                     // the open window: songs, service, playlist, preview, result
+
+const oaUrl = (svc, id) => (svc === 'sp' ? 'https://open.spotify.com/playlist/' : 'https://music.youtube.com/playlist?list=') + encodeURIComponent(id);
+const oaRid = (svc, t) => (svc === 'sp' ? spTrackId(t) : ytVideoId(t.youtubeUrl));
+const oaToken = (svc) => (svc === 'sp' ? spGetToken() : ytaGetToken());
+const oaSpGranted = (tok) => { const have = String((tok && tok.scope) || '').split(/\s+/); return OA_SP_SCOPES.every((s) => have.includes(s)); };
+const oaReady = (svc) => { const t = oaToken(svc); return !!t && (svc === 'yt' || oaSpGranted(t)); };
+const oaN = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+function oaErr(msg, more) { return Object.assign(new Error(msg), more || {}); }
+
+/* ---------- Requests ---------- */
+async function oaFetch(svc, path, opts, token) {
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), OA_TIMEOUT);
+  try {
+    const res = await fetch((svc === 'sp' ? 'https://api.spotify.com/v1' : 'https://www.googleapis.com/youtube/v3') + path,
+      Object.assign({ cache: 'no-store', signal: stop.signal }, opts, { headers: Object.assign({ Authorization: 'Bearer ' + token.accessToken }, opts.headers) }));
+    let data = null;
+    try { data = JSON.parse(await res.text()); } catch (e) { /* no usable body */ }
+    if (res.status === 401) { if (svc === 'sp') { spSetToken(null); renderSpotifyStatus(); } else { ytaSetToken(null); renderYtaStatus(); } }
+    const er = (data && data.error) || {};
+    return { ok: res.ok, status: res.status, data, wait: parseInt(res.headers.get('Retry-After'), 10) || 0,
+      reason: er.reason || (er.errors && er.errors[0] && er.errors[0].reason) || '', msg: er.message || 'HTTP ' + res.status };
+  } finally { clearTimeout(timer); }
+}
+const oaQuota = (r) => /^(quotaExceeded|dailyLimitExceeded|QUOTA_EXCEEDED)$/.test(r.reason);
+function oaWhy(svc, r) {
+  if (r.status === 401) return 'The ' + OA_NAME[svc] + ' sign-in has expired. Connect again.';
+  if (oaQuota(r)) return svc === 'yt' ? 'YouTube says today\'s units are used up. They reset at midnight Pacific time.' : 'Spotify says this app has used up its request quota for now.';
+  if (r.status === 429) return OA_NAME[svc] + ' is limiting requests right now. Try again later.';
+  if (r.status === 404) return OA_NAME[svc] + ' could not find it.';
+  return OA_NAME[svc] + ' answered: ' + r.msg;
+}
+// Reading only. A short "slow down" answer is waited out; that is safe here because nothing is sent twice.
+async function oaGet(svc, path) {
+  for (let i = 0; ; i++) {
+    const tok = oaToken(svc);
+    if (!tok) throw oaErr('Not connected to ' + OA_NAME[svc] + '. Connect again.', { auth: true });
+    let r;
+    try { r = await oaFetch(svc, path, {}, tok); } catch (e) { throw oaErr('Could not reach ' + OA_NAME[svc] + '.'); }
+    if (svc === 'yt') ytAddUnits(YT_UNITS.list);
+    if (r.ok && r.data) return r.data;
+    if (r.status === 429 && !oaQuota(r) && i < 3 && r.wait <= 10) { await sleep((r.wait || 2) * 1000); continue; }
+    throw oaErr(oaWhy(svc, r), { status: r.status, auth: r.status === 401, quota: oaQuota(r) });
+  }
+}
+// The only request that changes an online playlist: adds these songs, without a position. Sent once, never repeated here.
+// Answers accepted, refused (certainly not added) or unclear (it may have been added).
+async function oaPost(svc, playlistId, rids, token) {
+  const id = encodeURIComponent(playlistId);
+  const path = svc === 'sp' ? '/playlists/' + id + '/items' : '/playlistItems?part=snippet';
+  const body = svc === 'sp' ? { uris: rids.map((r) => 'spotify:track:' + r) }
+    : { snippet: { playlistId, resourceId: { kind: 'youtube#video', videoId: rids[0] } } };
+  if (svc === 'yt') ytAddUnits(YT_UNITS.itemInsert);
+  let r;
+  try { r = await oaFetch(svc, path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, token); }
+  catch (e) { return { state: 'unclear', why: 'No answer came back from ' + OA_NAME[svc] + '.' }; }
+  if (r.ok) return { state: 'accepted' };
+  const unclear = r.status >= 500 || r.status === 408 || (r.status === 409 && r.reason !== 'videoAlreadyInPlaylist');
+  return { state: unclear ? 'unclear' : 'refused', why: oaWhy(svc, r) };
+}
+
+/* ---------- Reading the account and its playlists ---------- */
+async function oaAccount(svc) {
+  if (svc === 'sp') { const me = await oaGet('sp', '/me'); return { id: me.id, name: me.display_name || me.id }; }
+  const c = ((await oaGet('yt', '/channels?part=snippet&mine=true')).items || [])[0];
+  if (!c) throw oaErr('This Google account has no YouTube channel.');
+  return { id: c.id, name: (c.snippet && c.snippet.title) || 'your channel' };
+}
+async function oaPlaylists(svc, account) {
+  const out = [];
+  if (svc === 'sp') {
+    for (let offset = 0; ;) {
+      const r = await oaGet('sp', '/me/playlists?limit=50&offset=' + offset), got = r.items || [];
+      got.forEach((p) => { if (p && p.owner && p.owner.id === account.id) out.push({ id: p.id, name: p.name || 'Untitled', count: null }); });   // no count: Spotify's list can lag behind the playlist
+      offset += got.length;
+      if (!got.length || !(offset < r.total)) return out;
+    }
+  }
+  for (let page = ''; ;) {
+    const r = await oaGet('yt', '/playlists?part=snippet,contentDetails&mine=true&maxResults=50' + (page ? '&pageToken=' + encodeURIComponent(page) : ''));
+    (r.items || []).forEach((p) => { if (p.snippet && p.snippet.channelId === account.id) out.push({ id: p.id, name: p.snippet.title || 'Untitled', count: (p.contentDetails || {}).itemCount ?? null }); });
+    page = r.nextPageToken;
+    if (!page) return out;
+  }
+}
+const oaNotYours = () => oaErr('This playlist does not belong to the signed-in account, so nothing can be added to it here.');
+// One reading of the whole playlist. t: { svc, id, account }. moving: it changed between the first and last page.
+async function oaReadOnce(t) {
+  const id = encodeURIComponent(t.id), songs = [];
+  if (t.svc === 'sp') {
+    const head = () => oaGet('sp', '/playlists/' + id + '?fields=id,name,public,snapshot_id,owner(id)');
+    const m = await head();
+    if (!m.owner || m.owner.id !== t.account) throw oaNotYours();
+    let total = 0;
+    for (;;) {
+      const r = await oaGet('sp', '/playlists/' + id + '/items?limit=100&offset=' + songs.length), got = r.items || [];
+      total = r.total;
+      got.forEach((x) => { const s = (x && (x.item || x.track)) || null;
+        songs.push(s ? { rid: s.id || null, name: s.name || '', artists: (s.artists || []).map((a) => ({ name: a.name || '' })), key: s.uri || s.id || '' } : { rid: null, name: '', artists: [], key: '', blank: true }); });
+      if (!got.length || songs.length >= total) break;
+    }
+    return { name: m.name || 'Untitled', privacy: m.public ? 'public' : 'private', songs, hidden: 0,
+      moving: songs.length !== total || (songs.length > 100 && (await head()).snapshot_id !== m.snapshot_id) };
+  }
+  const p = ((await oaGet('yt', '/playlists?part=snippet,contentDetails,status&id=' + id)).items || [])[0];
+  if (!p) throw oaErr('YouTube could not find this playlist. It may have been deleted.', { status: 404 });
+  if (!p.snippet || p.snippet.channelId !== t.account) throw oaNotYours();
+  const totals = new Set();
+  for (let page = ''; ;) {
+    const r = await oaGet('yt', '/playlistItems?part=snippet&maxResults=50&playlistId=' + id + (page ? '&pageToken=' + encodeURIComponent(page) : ''));
+    if (r.pageInfo) totals.add(r.pageInfo.totalResults);
+    (r.items || []).forEach((x) => { const s = x.snippet || {}, owner = s.videoOwnerChannelTitle || '';
+      songs.push({ rid: (s.resourceId && s.resourceId.videoId) || null, name: s.title || '', artists: [{ name: owner.replace(/ - Topic$/, '') }], key: x.id, blank: !owner && /^(Private|Deleted) video$/.test(s.title || '') }); });
+    page = r.nextPageToken;
+    if (!page) break;
+  }
+  return { name: p.snippet.title || 'Untitled', privacy: (p.status && p.status.privacyStatus) || '', songs,
+    hidden: Math.max(0, ((p.contentDetails || {}).itemCount || 0) - songs.length), moving: totals.size > 1 || new Set(songs.map((s) => s.key)).size !== songs.length };
+}
+const oaPrint = (r) => JSON.stringify([r.name, r.songs.map((s) => s.key)]);
+async function oaRead(t) {
+  const a = await oaReadOnce(t);
+  if (!a.moving) return a;
+  const b = await oaReadOnce(t);
+  if (!b.moving || oaPrint(a) === oaPrint(b)) return b;
+  throw oaErr('The playlist could not be read completely, or it is being changed right now. Try again in a moment.');
+}
+
+/* ---------- The note of songs sent but not seen yet (kept after the tab closes; per account and playlist) ---------- */
+// Returns null if the note cannot be read; then nothing is sent.
+function oaNotes() {
+  try { const l = JSON.parse(localStorage.getItem(OA_SENT_KEY) || '[]'); return Array.isArray(l) ? l : null; } catch (e) { return null; }
+}
+const oaNoteIn = (notes, t) => (notes || []).find((n) => n.svc === t.svc && n.account === t.account && n.playlistId === t.id);
+const oaNoted = (t) => (oaNoteIn(oaNotes(), t) || { songs: [] }).songs;
+function oaNoteChange(t, fn) {
+  const notes = oaNotes();
+  if (!notes) return false;
+  let n = oaNoteIn(notes, t);
+  if (!n) notes.push(n = { svc: t.svc, account: t.account, playlistId: t.id, name: t.name, songs: [] });
+  n.name = t.name || n.name;
+  n.songs = fn(n.songs);
+  const left = notes.filter((x) => x.songs.length);
+  return storePut(OA_SENT_KEY, left.length ? JSON.stringify(left) : null);
+}
+const oaNoteAdd = (t, rows) => oaNoteChange(t, (songs) => songs.filter((s) => !rows.some((r) => r.rid === s.rid))
+  .concat(rows.map((r) => ({ rid: r.rid, trackId: r.t.id, artist: r.t.artist, song: r.t.song, at: new Date().toISOString() }))));
+const oaNoteDrop = (t, rids) => oaNoteChange(t, (songs) => songs.filter((s) => !rids.includes(s.rid)));
+
+// Adds confirmed songs to the app's record of this playlist: the export's own record, or a "linked" one.
+// Linked playlists have their own list, which older versions keep but do not show.
+function oaRecord(t, trackIds) {
+  const ids = [...new Set(trackIds)].filter((id) => trackById(id));
+  const x = (db[t.svc === 'sp' ? 'spotifyExports' : 'youtubeExports'] || []).find((e) => e.id === t.id);
+  if (x && !Array.isArray(x.trackIds)) return true;   // an early export without a song list stays as it is
+  const linked = (db.linkedPlaylists || []).find((e) => e.svc === t.svc && e.id === t.id), rec = x || linked;
+  const add = ids.filter((id) => !rec || !rec.trackIds.includes(id));
+  if (rec && !add.length) return true;
+  if (rec) rec.trackIds = rec.trackIds.concat(add);
+  else db.linkedPlaylists = (db.linkedPlaylists || []).concat({ svc: t.svc, id: t.id, name: t.name, url: oaUrl(t.svc, t.id), at: new Date().toISOString(), trackIds: add });
+  const kept = saveDb();
+  renderTable(); renderLive();
+  return kept;
+}
+// Songs from the note that the playlist now shows: recorded, then taken off the note. If they cannot be recorded, the note stays.
+function oaSettle(t, read) {
+  const have = new Set(read.songs.map((s) => s.rid)), found = oaNoted(t).filter((s) => have.has(s.rid));
+  if (!found.length) return { found, kept: true };
+  const kept = oaRecord(t, found.map((s) => s.trackId));
+  if (kept) oaNoteDrop(t, found.map((s) => s.rid));
+  return { found, kept };
+}
+
+/* ---------- What would be added ---------- */
+function oaSource(me) {
+  if (me.src === 'sel') return db.selection.map((id) => ({ key: id, t: trackById(id) })).filter((x) => x.t);
+  const p = db.playlists.find((x) => 'pl:' + x.id === me.src);
+  return p ? p.items.map((it, i) => { const t = it.trackId && trackById(it.trackId); return t ? { key: t.id + '#' + i, t } : { key: 'text#' + i, t: { id: '', artist: it.artist || '', song: it.song || '' }, text: true }; }) : [];
+}
+const oaChosen = (me) => oaSource(me).filter((x) => !me.off.has(x.key));
+const oaSig = (me) => JSON.stringify(oaChosen(me).map((x) => [x.t.id, x.t.artist, x.t.song, x.text ? '' : oaRid(me.svc, x.t)]));
+// A hint only: same title apart from brackets and endings, and the artist at least partly matches.
+function oaAlike(svc, t, r) {
+  if (!r.name || r.blank) return false;
+  if (titleMatch(t.song, r.name) && artistMatch(t.artist, r.artists)) return true;
+  const has = (text, words) => (' ' + norm(text) + ' ').includes(' ' + words + ' '), song = baseTitle(t.song), artist = norm(t.artist);   // whole words
+  return svc === 'yt' && !!song && !!artist && has(r.name, song) && (has(r.name, artist) || r.artists.some((a) => has(a.name, artist)));
+}
+function oaBuild(me, t, read) {
+  const have = new Set(read.songs.map((s) => s.rid).filter(Boolean)), noted = new Set(oaNoted(t).map((s) => s.rid)), seen = new Set(), rows = [];
+  let repeats = 0;
+  oaChosen(me).forEach((x) => {
+    const rid = x.text ? null : oaRid(me.svc, x.t);
+    if (!rid) { rows.push({ t: x.t, kind: 'nolink' }); return; }
+    if (seen.has(rid)) { repeats++; return; }
+    seen.add(rid);
+    const row = { t: x.t, rid, kind: 'add' };
+    if (have.has(rid)) row.kind = 'there';
+    else if (noted.has(rid)) row.kind = 'sent';
+    else {
+      const r = read.songs.find((s) => oaAlike(me.svc, x.t, s));
+      const mate = !r && rows.find((o) => o.rid && o.kind !== 'there' && oaAlike(me.svc, x.t, { name: o.t.song, artists: [{ name: o.t.artist }] }));
+      if (r) { row.kind = 'ask'; row.why = '"' + r.name + '"' + (r.artists[0] && r.artists[0].name ? ' by ' + r.artists.map((a) => a.name).join(', ') : '') + ' is already there'; }
+      else if (mate) { row.kind = 'ask'; row.why = 'another version, "' + mate.t.song + '", is also in your list'; }
+    }
+    rows.push(row);
+  });
+  return { target: Object.assign({}, t, { name: read.name }), rows, repeats, print: oaPrint(read), sig: oaSig(me), count: read.songs.length, privacy: read.privacy,
+    blanks: read.songs.filter((s) => !s.rid || s.blank).length + read.hidden };
+}
+const oaOn = (me, r) => !!r.rid && r.kind !== 'there' && (me.on[r.rid] ?? r.kind === 'add');
+const oaPicked = (me) => me.pv.rows.filter((r) => oaOn(me, r));
+// YouTube units from here on: account and playlist checked, playlist read, each video looked up and added, playlist read again.
+function oaCost(me, n) {
+  const pages = (k) => Math.max(1, Math.ceil(k / 50));
+  return 3 * YT_UNITS.list + (pages(me.pv.count) + pages(me.pv.count + n)) * YT_UNITS.list + n * (YT_UNITS.itemInsert + YT_UNITS.list);
+}
+
+/* ---------- Steps ---------- */
+function openOnlineAdd(src, back) {
+  if (!mayStart() || plBusy('add to an online playlist')) return;
+  if (src === 'sel' && !db.selection.length) { toast('Select some tracks for the Playlist Creator first.', 'error'); return; }
+  oa = { step: 'pick', svc: (back && back.svc) || 'sp', src, off: new Set((back && back.off) || []), on: {}, lists: {}, target: '', pv: null, note: '', busy: '', error: '' };
+  $('#oa-modal').classList.add('open');
+  oaRender(true);
+  oaLoad();
+}
+// Back from Spotify's own page: the same songs stay ticked.
+function oaResume(back) {
+  if (back && (back.src === 'sel' ? db.selection.length : db.playlists.some((p) => 'pl:' + p.id === back.src))) openOnlineAdd(back.src, back);
+}
+function oaClose() {
+  if (!oa || oa.step === 'run') return;
+  oa = null;
+  $('#oa-modal').classList.remove('open');
+}
+async function oaLoad() {
+  const me = oa, svc = me && me.svc;
+  if (!me || !oaReady(svc) || me.lists[svc]) return;
+  const l = me.lists[svc] = { loading: true, account: null, items: [], error: '' };
+  oaRender();
+  try { l.account = await oaAccount(svc); l.items = await oaPlaylists(svc, l.account); } catch (e) { l.error = e.message; }
+  l.loading = false;
+  if (oa === me && me.step === 'pick') oaRender();
+}
+const oaTarget = (me, id) => { const l = me.lists[me.svc], p = l && l.items.find((x) => x.id === id); return p ? { svc: me.svc, id, account: l.account.id, name: p.name } : null; };
+
+async function oaPreview() {
+  const me = oa, t = me && oaTarget(me, me.target);
+  if (!t || me.busy) return;
+  if (!oaChosen(me).length) { me.error = 'Tick at least one song.'; oaRender(); return; }
+  me.busy = 'Reading the whole playlist…'; me.error = me.note = ''; me.on = {};
+  oaRender();
+  try {
+    const read = await oaRead(t);
+    if (oa !== me) return;
+    const s = oaSettle(t, read);
+    me.pv = oaBuild(me, t, read);
+    if (s.found.length) me.note = oaN(s.found.length, 'song') + ' sent earlier ' + (s.found.length === 1 ? 'is' : 'are') + ' in the playlist now' + (s.kept ? '.' : ', but this app could not record that yet.');
+    me.step = 'preview';
+  } catch (e) { me.error = e.message; }
+  me.busy = '';
+  if (oa === me) oaRender(true);
+}
+
+async function oaRun() {
+  const me = oa;
+  if (!me || me.step !== 'preview' || !stillMine()) return;
+  const rows = oaPicked(me), t = me.pv.target, svc = t.svc;
+  if (!rows.length || (svc === 'sp' && rows.length > OA_SP_MAX) || (svc === 'yt' && oaCost(me, rows.length) > ytUnitsLeft())) return;
+  if (syncBusy || rsBusy()) { toast((syncBusy ? 'A sync' : 'Link resolving') + ' is running. Try again when it is done.', 'error'); return; }   // sync may replace the library
+  const back = (error, note) => { me.step = 'preview'; me.error = error || ''; me.note = note || ''; oaRender(true); };
+  me.step = 'run'; me.stop = false; me.status = 'Checking the account and reading the playlist again…'; me.error = me.note = '';
+  oaRender(true);
+  syncHold(true);
+  try {
+    let before, token;
+    try {
+      if (!oaReady(svc)) throw oaErr('Connect to ' + OA_NAME[svc] + ' again, with permission to update playlists.');
+      if ((await oaAccount(svc)).id !== t.account) throw oaErr('A different ' + OA_NAME[svc] + ' account is signed in now. Close this window and start again.');
+      before = await oaRead(t);
+      token = oaToken(svc);
+      if (!token || !oaReady(svc)) throw oaErr('The sign-in has expired. Connect again.');
+    } catch (e) { back('Nothing was sent. ' + e.message); return; }
+    if (oaPrint(before) !== me.pv.print || oaSig(me) !== me.pv.sig) {
+      oaSettle(t, before);
+      me.pv = oaBuild(me, t, before);
+      back('', 'Nothing was sent: the playlist or your songs changed since the preview. This is a new preview. Please check it again.');
+      return;
+    }
+    const earlier = new Set(oaNoted(t).map((s) => s.rid)), sent = new Map();   // rid -> accepted, refused, unclear, here
+    let why = '';
+    // The note is stored first, so a closed tab can never hide that something was sent.
+    const send = async (part) => {
+      if (!stillMine()) { why = 'This tab can no longer save, so nothing more was sent.'; return false; }
+      const now = oaToken(svc);
+      if (!now || now.accessToken !== token.accessToken) { why = 'The ' + OA_NAME[svc] + ' sign-in changed, so nothing more was sent.'; return false; }
+      if (!oaNoteAdd(t, part)) { why = 'This browser could not store the safety note, so nothing more was sent.'; return false; }
+      const r = await oaPost(svc, t.id, part.map((x) => x.rid), token);
+      part.forEach((x) => sent.set(x.rid, r.state));
+      if (r.state === 'refused') oaNoteDrop(t, part.map((x) => x.rid).filter((rid) => !earlier.has(rid)));
+      why = r.why || '';
+      return r.state === 'accepted';
+    };
+    if (svc === 'sp') { me.status = 'Adding ' + oaN(rows.length, 'song') + '…'; oaRender(); await send(rows); }
+    else {
+      for (let i = 0; i < rows.length; i++) {
+        if (me.stop) { why = 'Stopped by you.'; break; }
+        me.status = 'Adding ' + (i + 1) + ' of ' + rows.length + ': ' + rows[i].t.song; oaRender();
+        try {                                    // someone else may have added it a moment ago
+          const r = await oaGet('yt', '/playlistItems?part=snippet&maxResults=5&playlistId=' + encodeURIComponent(t.id) + '&videoId=' + encodeURIComponent(rows[i].rid));
+          if ((r.items || []).some((x) => x.snippet && x.snippet.resourceId && x.snippet.resourceId.videoId === rows[i].rid)) { sent.set(rows[i].rid, 'here'); continue; }
+        } catch (e) { why = e.message; break; }
+        if (!(await send([rows[i]]))) break;
+      }
+    }
+    me.res = { t, rows, sent, before, why, read: null, readError: '' };
+    if ([...sent.values()].some((v) => v !== 'here') || why) await oaConfirm(me);
+    else me.res.read = before;
+    oaJudge(me);
+  } finally {
+    if (svc === 'yt' && canStore()) saveDb();   // today's units
+    syncHold(false);
+    if (oa === me && me.step === 'run') { me.step = me.res ? 'result' : 'preview'; }
+    if (oa === me) oaRender(true);
+  }
+}
+// Reads the playlist again, a few times if a sent song is not visible yet. Waiting leads to another reading, never to another add.
+async function oaConfirm(me) {
+  const x = me.res, want = x.rows.filter((r) => ['accepted', 'unclear'].includes(x.sent.get(r.rid))).map((r) => r.rid);
+  for (let i = 0; i <= (want.length ? OA_WAITS.length : 0); i++) {
+    me.status = 'Reading the playlist to see what was added…'; oaRender();
+    if (i) await sleep(OA_WAITS[i - 1]);
+    try {
+      x.read = await oaRead(x.t); x.readError = '';
+      const have = new Set(x.read.songs.map((s) => s.rid));
+      if (want.every((r) => have.has(r))) return;
+    } catch (e) { x.readError = e.message; if (e.auth || e.quota) return; }
+  }
+}
+// Sorts the songs by what the last reading shows, and records what it confirms.
+function oaJudge(me) {
+  const x = me.res, at = new Map();
+  if (x.read) x.read.songs.forEach((s, i) => { if (s.rid) at.set(s.rid, (at.get(s.rid) || []).concat(i + 1)); });
+  x.kept = x.read ? oaSettle(x.t, x.read).kept : true;
+  const pick = (f) => x.rows.filter((r) => f(x.sent.get(r.rid), at.has(r.rid)));
+  x.added = pick((s, there) => (s === 'accepted' || s === 'unclear') && there);
+  x.here = pick((s, there) => s === 'here' || (there && (s === 'refused' || !s)));
+  x.unsure = pick((s, there) => (s === 'accepted' || s === 'unclear') && !there);
+  x.refused = pick((s, there) => s === 'refused' && !there);
+  x.unsent = pick((s, there) => !s && !there);
+  x.twice = x.rows.filter((r) => (at.get(r.rid) || []).length > 1);
+  x.at = at;
+}
+// Check again: only reads. Used on the result and for a note left from an earlier visit.
+async function oaCheck(playlistId) {
+  const me = oa;
+  if (!me || me.busy || me.step === 'run') return;
+  const onResult = me.step === 'result';
+  const t = onResult ? me.res.t : (() => { const l = me.lists[me.svc]; return l && l.account ? { svc: me.svc, id: playlistId, account: l.account.id, name: (oaNoteIn(oaNotes(), { svc: me.svc, account: l.account.id, id: playlistId }) || {}).name } : null; })();
+  if (!t) return;
+  me.busy = 'Reading the playlist again…'; me.error = me.note = '';
+  oaRender();
+  try {
+    if ((await oaAccount(t.svc)).id !== t.account) throw oaErr('A different ' + OA_NAME[t.svc] + ' account is signed in now.');
+    const read = await oaRead(t);
+    if (oa !== me) return;
+    if (onResult) { me.res.read = read; me.res.readError = ''; oaJudge(me); }
+    else {
+      const s = oaSettle(t, read), left = oaNoted(t).length;
+      me.note = 'Checked "' + read.name + '": ' + s.found.length + ' found, ' + (s.kept ? left : left - s.found.length) + ' still not seen.' + (s.kept ? '' : ' This app could not record that yet.');
+    }
+  } catch (e) { me.error = e.message; }
+  me.busy = '';
+  if (oa === me) oaRender();
+}
+async function oaForget(playlistId) {
+  const me = oa, l = me && me.lists[me.svc];
+  if (!l || !l.account) return;
+  if (!(await confirmDialog('Remove this note?', 'The app will no longer know that these songs may have been sent. Do this only if the playlist is gone.', 'Remove note')) || !stillMine()) return;
+  oaNoteDrop({ svc: me.svc, account: l.account.id, id: playlistId }, oaNoted({ svc: me.svc, account: l.account.id, id: playlistId }).map((s) => s.rid));
+  if (oa === me) oaRender();
+}
+
+/* ---------- Screens ---------- */
+const oaSong = (t) => '<span class="t"><b>' + escapeHtml(t.song) + '</b> · ' + escapeHtml(t.artist) + '</span>';
+const oaLink = (svc, id, name) => '<a href="' + escapeHtml(oaUrl(svc, id)) + '" target="_blank" rel="noopener noreferrer"' + (name ? '' : ' aria-label="Open the playlist"') + '>' + (name ? '<b>' + escapeHtml(name) + '</b> ↗' : 'open ↗') + '</a>';
+const oaMsg = (me) => (me.note ? '<div class="oa-note" role="status">' + escapeHtml(me.note) + '</div>' : '') + (me.error ? '<div class="oa-note bad" role="alert">' + escapeHtml(me.error) + '</div>' : '') +
+  (me.busy ? '<p class="oa-busy" role="status">' + escapeHtml(me.busy) + '</p>' : '');
+function oaRender(focus) {
+  if (!oa) return;
+  const box = $('#oa-body'), keep = [...box.querySelectorAll('.oa-list')].map((l) => l.scrollTop), step = box.dataset.step;
+  box.innerHTML = ({ pick: oaPickHtml, preview: oaPreviewHtml, run: oaRunHtml, result: oaResultHtml })[oa.step](oa);
+  box.dataset.step = oa.step;
+  if (step === oa.step) box.querySelectorAll('.oa-list').forEach((l, i) => { l.scrollTop = keep[i] || 0; });
+  $('#oa-close').disabled = oa.step === 'run';
+  if (focus) { $('#oa-modal .modal').scrollTop = 0; $('#oa-title').focus({ preventScroll: true }); }
+}
+function oaPickHtml(me) {
+  const songs = oaSource(me), n = oaChosen(me).length, svc = me.svc, l = me.lists[svc], off = me.busy ? ' disabled' : '';
+  return '<div class="seg" role="group" aria-label="Service">' + ['sp', 'yt'].map((s) => '<button type="button" class="seg-btn' + (s === svc ? ' active' : '') + '" data-oa="svc" data-v="' + s + '" aria-pressed="' + (s === svc) + '"' + off + '>' + icon(s === 'sp' ? 'spotify' : 'ytmusic') + OA_NAME[s] + '</button>').join('') + '</div>' +
+    '<h3 class="oa-h">Songs <span class="muted small" id="oa-src-n">' + n + ' of ' + songs.length + ' ticked</span></h3>' +
+    '<select id="oa-src" aria-label="Take songs from"' + off + '><option value="sel"' + (me.src === 'sel' ? ' selected' : '') + (db.selection.length ? '' : ' disabled') + '>Current selection (' + db.selection.length + ')</option>' +
+    db.playlists.map((p) => '<option value="pl:' + escapeHtml(p.id) + '"' + (me.src === 'pl:' + p.id ? ' selected' : '') + '>Saved playlist: ' + escapeHtml(p.name) + ' (' + p.items.length + ')</option>').join('') + '</select>' +
+    '<ul class="oa-list short">' + songs.map((x) => '<li><label><input type="checkbox" data-oa-src="' + escapeHtml(x.key) + '"' + (me.off.has(x.key) ? '' : ' checked') + off + '>' + oaSong(x.t) +
+      (x.text || !oaRid(svc, x.t) ? '<span class="oa-tag">no direct link</span>' : '') + '</label></li>').join('') + '</ul>' +
+    '<h3 class="oa-h">Playlist</h3>' + oaTargetsHtml(me, l) + oaMsg(me) +
+    '<div class="modal-actions"><button type="button" class="btn btn-soft" data-oa="close">Cancel</button><button type="button" class="btn btn-indigo" id="oa-preview" data-oa="preview"' + (me.target && !me.busy ? '' : ' disabled') + '>Preview</button></div>';
+}
+function oaTargetsHtml(me, l) {
+  const svc = me.svc, tok = oaToken(svc), off = me.busy ? ' disabled' : '';
+  if (!oaReady(svc)) {
+    if (!db.settings[svc === 'sp' ? 'spotifyClientId' : 'youtubeClientId']) return '<p>Set up the ' + OA_NAME[svc] + ' connection first.</p><button type="button" class="btn btn-outline" data-oa="setup">Open Connections</button>';
+    return (svc === 'yt' ? '<p>Sign in to see the playlists on your channel.</p>' : (tok ? '<p><b>Spotify is connected, but not with permission to update playlists.</b></p>' : '') +
+      '<p>To add songs, Spotify must also allow this app to see your private playlists and to change your public ones. Your ticks are kept while you sign in.</p>') +
+      '<button type="button" class="btn btn-outline" data-oa="connect">' + icon(svc === 'sp' ? 'spotify' : 'ytmusic') + (svc === 'sp' && tok ? 'Reconnect to allow updates' : 'Connect ' + OA_NAME[svc]) + '</button>';
+  }
+  if (!l || l.loading) return '<p class="oa-busy" role="status">Reading your playlists…</p>';
+  if (l.error) return '<div class="oa-note bad" role="alert">' + escapeHtml(l.error) + '</div><button type="button" class="btn btn-outline btn-sm" data-oa="reload">Try again</button>';
+  const recs = (svc === 'sp' ? db.spotifyExports : db.youtubeExports) || [], linked = (db.linkedPlaylists || []).filter((x) => x.svc === svc);
+  const rec = (list, id) => list.find((x) => x.id === id);
+  const label = (p) => { const x = rec(recs, p.id); if (!x) return ''; const from = x.fromPlaylistId && db.playlists.find((q) => q.id === x.fromPlaylistId);
+    return (x.at ? 'exported ' + labelFromIso(new Date(x.at).toLocaleDateString('en-CA')) : 'exported') + (from ? ' from "' + from.name + '"' : ''); };
+  const groups = [['Exported by this app', l.items.filter((p) => rec(recs, p.id))], ['Linked earlier', l.items.filter((p) => !rec(recs, p.id) && rec(linked, p.id))], ['Your other playlists', l.items.filter((p) => !rec(recs, p.id) && !rec(linked, p.id))]];
+  const gone = recs.concat(linked).filter((x) => !rec(l.items, x.id));
+  const notes = oaNotes(), mine = (notes || []).filter((n) => n.svc === svc && n.account === l.account.id), others = (notes || []).some((n) => n.svc === svc && n.account !== l.account.id);
+  return '<p class="small">Signed in as <b>' + escapeHtml(l.account.name) + '</b></p>' +
+    (notes ? '' : '<div class="oa-note bad">The note of earlier adds cannot be read, so nothing can be added in this browser.</div>') +
+    mine.map((n) => '<div class="oa-note warn">Not confirmed yet in "' + escapeHtml(n.name || 'a playlist') + '": ' + n.songs.map((s) => escapeHtml(s.song)).join(', ') +
+      '<div class="row"><button type="button" class="btn btn-outline btn-sm" data-oa="check" data-v="' + escapeHtml(n.playlistId) + '"' + off + '>Check again</button>' +
+      (rec(l.items, n.playlistId) ? '' : '<button type="button" class="btn btn-soft btn-sm" data-oa="forget" data-v="' + escapeHtml(n.playlistId) + '"' + off + '>Playlist is gone: remove note</button>') + '</div></div>').join('') +
+    (others ? '<p class="small">Another ' + OA_NAME[svc] + ' account also has songs that are not confirmed yet.</p>' : '') +
+    (l.items.length ? '<div class="oa-list" role="radiogroup" aria-label="Playlist to add to">' + groups.filter((g) => g[1].length).map((g) => '<div class="oa-group">' + g[0] + '</div>' + g[1].map((p) =>
+      '<div class="oa-pl"><label><input type="radio" name="oa-target" value="' + escapeHtml(p.id) + '"' + (me.target === p.id ? ' checked' : '') + off + '><span class="t"><b>' + escapeHtml(p.name) + '</b><span class="muted small">' +
+        [p.count === null ? '' : oaN(p.count, 'song'), label(p)].filter(Boolean).map(escapeHtml).join(' · ') + '</span></span></label>' + oaLink(svc, p.id) + '</div>').join('')).join('') + '</div>' : '<p>This account has no playlists of its own.</p>') +
+    (gone.length ? '<p class="small">Not found in this account, so not offered: ' + gone.map((x) => escapeHtml(x.name)).join(', ') + '</p>' : '');
+}
+function oaPreviewHtml(me) {
+  const v = me.pv, of = (k) => v.rows.filter((r) => r.kind === k);
+  const part = (kind, title, hint, tick) => { const l = of(kind); return l.length ? '<h3 class="oa-h">' + title + ' <span class="muted small">' + l.length + '</span></h3>' + (hint ? '<p class="small">' + hint + '</p>' : '') +
+    '<ul class="oa-list flat">' + l.map((r) => '<li>' + (tick ? '<label><input type="checkbox" data-oa-on="' + escapeHtml(r.rid) + '"' + (oaOn(me, r) ? ' checked' : '') + '>' : '<label class="plain">') + oaSong(r.t) + (r.why ? '<span class="oa-why">' + escapeHtml(r.why) + '</span>' : '') + '</label></li>').join('') + '</ul>' : ''; };
+  return '<p>Adding to ' + oaLink(v.target.svc, v.target.id, v.target.name) + '<br><span class="small">' + [OA_NAME[v.target.svc], v.privacy, oaN(v.count, 'song') + ' there now'].filter(Boolean).join(' · ') + '</span></p>' + oaMsg(me) +
+    part('add', 'Will be added', '', true) +
+    part('ask', 'Your decision', 'Possibly the same song in another version. This is only a guess from the names.', true) +
+    part('sent', 'Sent earlier, unconfirmed', 'Not seen in the playlist yet. Open the playlist and look before you tick one: it could be added twice.', true) +
+    part('there', 'Already there, not added again') + part('nolink', 'No direct ' + OA_NAME[v.target.svc] + ' link, skipped') +
+    (v.repeats ? '<p class="small">' + oaN(v.repeats, 'repeated song') + ' in your list counted once.</p>' : '') +
+    (v.blanks ? '<p class="small">' + oaN(v.blanks, 'song') + ' in the playlist ' + (v.blanks === 1 ? 'is' : 'are') + ' unavailable or hidden and may not be recognized. Nothing happens to ' + (v.blanks === 1 ? 'it' : 'them') + '.</p>' : '') +
+    '<p class="small">Songs already there stay as they are. This app cannot take added songs out again; you would remove them in ' + OA_NAME[v.target.svc] + '.</p>' +
+    '<div id="oa-foot">' + oaFootHtml(me) + '</div>';
+}
+function oaFootHtml(me) {
+  const n = oaPicked(me).length, svc = me.pv.target.svc, cost = svc === 'yt' && n ? oaCost(me, n) : 0, left = ytUnitsLeft();
+  const many = svc === 'sp' && n > OA_SP_MAX, over = cost > left;
+  return (cost ? '<p class="small' + (over ? ' oa-bad' : '') + '">About <b>' + cost + '</b> YouTube units; about ' + left.toLocaleString('en-US') + ' of today\'s 10,000 are left (estimate).' + (over ? ' Untick some songs or wait until midnight Pacific time.' : '') + '</p>' : '') +
+    (many ? '<p class="small oa-bad">Up to ' + OA_SP_MAX + ' songs can be added at a time. Untick ' + (n - OA_SP_MAX) + '.</p>' : '') +
+    '<div class="modal-actions"><button type="button" class="btn btn-soft" data-oa="back">Back</button><button type="button" class="btn btn-indigo" id="oa-go" data-oa="go"' + (n && !many && !over ? '' : ' disabled') + '>' + (n ? 'Add ' + oaN(n, 'song') : 'Nothing to add') + '</button></div>';
+}
+function oaRunHtml(me) {
+  return '<p>Adding to <b>' + escapeHtml(me.pv.target.name) + '</b></p><p class="oa-busy" role="status">' + escapeHtml(me.status) + '</p><p class="small">Keep this tab open.</p>' +
+    (me.svc === 'yt' ? '<div class="modal-actions"><button type="button" class="btn btn-outline" data-oa="stop"' + (me.stop ? ' disabled' : '') + '>' + (me.stop ? 'Stopping after this song…' : 'Stop after this song') + '</button></div>' : '');
+}
+function oaResultHtml(me) {
+  const x = me.res, svc = x.t.svc, end = x.before.songs.length;
+  const part = (l, cls, title, more) => (l.length ? '<li><b class="' + cls + '">' + title + ': ' + l.length + '</b><ul>' + l.map((r) => '<li>' + escapeHtml(r.t.song) + ' · ' + escapeHtml(r.t.artist) + (more ? more(r) : '') + '</li>').join('') + '</ul></li>' : '');
+  const moved = x.added.some((r) => x.at.get(r.rid)[0] <= end);
+  return '<p>' + oaLink(svc, x.t.id, x.t.name) + (x.read ? '<br><span class="small">' + oaN(x.read.songs.length, 'song') + ' there now</span>' : '') + '</p>' + oaMsg(me) +
+    (x.why ? '<div class="oa-note warn">' + escapeHtml(x.why) + '</div>' : '') +
+    '<div class="report" role="status"><ul>' +
+    part(x.added, 'ok', 'Added', (r) => (moved ? ' (place ' + x.at.get(r.rid)[0] + ')' : '')) +
+    part(x.here, '', 'Already there, not added again') +
+    part(x.unsure, 'warn', 'Unconfirmed', (r) => (x.sent.get(r.rid) === 'accepted' ? ' (' + OA_NAME[svc] + ' accepted it)' : ' (no clear answer)')) +
+    part(x.refused, 'warn', 'Not added') + part(x.unsent, '', 'Not sent') + '</ul></div>' +
+    (moved ? '<p class="small">' + OA_NAME[svc] + ' did not put every new song at the end. They were left where they are.</p>' : '') +
+    (x.unsure.length ? '<p class="small">' + (x.readError ? 'The playlist could not be read: ' + escapeHtml(x.readError) + ' ' : 'The playlist does not show ' + (x.unsure.length === 1 ? 'this song' : 'these songs') + ' yet. ' + (svc === 'sp' ? 'Spotify can also show a song under a different ID. ' : '')) + 'Nothing was sent again. The app remembers this on this device.</p>' : '') +
+    (!x.unsure.length && x.readError ? '<p class="small">The playlist could not be read again: ' + escapeHtml(x.readError) + '</p>' : '') +
+    (x.twice.length ? '<div class="oa-note warn">In the playlist more than once: ' + x.twice.map((r) => escapeHtml(r.t.song)).join(', ') + '. It may have been added somewhere else at the same moment. This app removes nothing.</div>' : '') +
+    (x.kept ? '' : '<div class="oa-note bad">These songs are in the online playlist, but this app could not record that. It will try again the next time it reads this playlist.</div>') +
+    '<div class="modal-actions">' + (x.unsure.length || x.readError ? '<button type="button" class="btn btn-outline" data-oa="recheck"' + (me.busy ? ' disabled' : '') + '>Check again</button>' : '') + '<button type="button" class="btn btn-indigo" data-oa="close">Done</button></div>';
+}
+$('#oa-modal').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-oa]');
+  if (!b || b.disabled || !oa) return;
+  const me = oa, v = b.dataset.v, act = b.dataset.oa;
+  if (act === 'close') oaClose();
+  if (act === 'svc') { me.svc = v; me.target = ''; me.note = me.error = ''; oaRender(); oaLoad(); const f = $('#oa-body [data-v="' + v + '"]'); if (f) f.focus(); }
+  if (act === 'setup') { oaClose(); openConnections(); }
+  if (act === 'connect') { if (me.svc === 'sp') spConnect({ src: me.src, off: [...me.off], svc: 'sp' }); else ytaConnect(); }
+  if (act === 'reload') { delete me.lists[me.svc]; oaLoad(); }
+  if (act === 'preview') oaPreview();
+  if (act === 'back') { me.step = 'pick'; me.pv = null; me.note = me.error = ''; oaRender(true); if (!oaReady(me.svc)) delete me.lists[me.svc]; }
+  if (act === 'go') { b.disabled = true; oaRun(); }
+  if (act === 'stop') { me.stop = true; oaRender(); }
+  if (act === 'check') oaCheck(v);
+  if (act === 'recheck') oaCheck();
+  if (act === 'forget') oaForget(v);
+});
+$('#oa-modal').addEventListener('change', (e) => {
+  const el = e.target, me = oa;
+  if (!me) return;
+  if (el.id === 'oa-src') { me.src = el.value; me.off.clear(); me.note = me.error = ''; oaRender(); $('#oa-src').focus(); }
+  if (el.name === 'oa-target') { me.target = el.value; $('#oa-preview').disabled = !!me.busy; }
+  if (el.dataset.oaSrc !== undefined) { if (el.checked) me.off.delete(el.dataset.oaSrc); else me.off.add(el.dataset.oaSrc); $('#oa-src-n').textContent = oaChosen(me).length + ' of ' + oaSource(me).length + ' ticked'; }
+  if (el.dataset.oaOn !== undefined) { me.on[el.dataset.oaOn] = el.checked; $('#oa-foot').innerHTML = oaFootHtml(me); }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#confirm-modal').classList.contains('open')) oaClose(); });
+$('#btn-oa').addEventListener('click', () => openOnlineAdd('sel'));
 
 /* =========================================================
    AI Playlist Builder. The app calls your own Cloudflare Worker (the relay), which
