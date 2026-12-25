@@ -531,11 +531,10 @@
   .playlist-card.drop-before { box-shadow: 0 -3px 0 var(--indigo); }
   .playlist-card.drop-after { box-shadow: 0 3px 0 var(--indigo); }
   #pl-target { width: auto; flex: 0 1 200px; min-width: 0; }
-  .ct-panel details > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .ct-panel details > summary::-webkit-details-marker { display: none; }
-  .ct-panel details > summary h2 { margin: 0; }
-  .ct-panel details > summary::after { content: '▾'; margin-left: auto; color: var(--muted); }
-  .ct-panel details[open] > summary::after { content: '▴'; }
+  .ct-head, .sel-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .ct-head h2, .sel-head h2 { margin: 0; }
+  .sel-head .list-toggle { margin-left: auto; }
+  #ct-body, #sel-body { margin-top: 10px; }
   .ct-panel .lead { margin-top: 10px; }
   .ct-filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin: 10px 0; align-items: center; }
   .ct-list { list-style: none; border-top: 1px solid var(--border); max-height: 420px; overflow-y: auto; margin: 0 0 8px; }
@@ -1092,8 +1091,7 @@
   <!-- ===================== PLAYLIST CREATOR ===================== -->
   <section class="view" id="view-creator" hidden>
     <div class="card panel ct-panel">
-      <details id="ct-box" open>
-        <summary><h2><span class="ico" data-icon="search"></span>Find tracks</h2><span class="muted small" id="ct-summary"></span></summary>
+        <div class="ct-head"><h2><span class="ico" data-icon="search"></span>Find tracks</h2><span class="muted small" id="ct-summary"></span></div>
         <p class="lead">The same search and filters as Song Explorer. Tick a track to add it to the current selection.</p>
         <div class="ct-filters">
           <input type="search" id="ct-artist" placeholder="Artist…" aria-label="Find by artist" autocomplete="off">
@@ -1105,14 +1103,18 @@
           <select id="ct-inpl" aria-label="Playlist membership"></select>
           <button type="button" class="btn btn-soft btn-sm" id="ct-reset">Clear filters</button>
         </div>
-        <ul class="ct-list" id="ct-list"></ul>
-        <button type="button" class="btn btn-soft btn-sm" id="ct-more" hidden></button>
-      </details>
+        <button type="button" class="list-toggle" id="ct-toggle" aria-expanded="true" aria-controls="ct-body"></button>
+        <div id="ct-body">
+          <ul class="ct-list" id="ct-list"></ul>
+          <button type="button" class="btn btn-soft btn-sm" id="ct-more" hidden></button>
+        </div>
     </div>
     <div class="two-col">
       <div class="card panel">
-        <h2><span class="ico" data-icon="radio"></span>Current selection <span class="stat blue" id="creator-count">0 tracks</span></h2>
+        <div class="sel-head"><h2><span class="ico" data-icon="radio"></span>Current selection <span class="stat blue" id="creator-count">0 tracks</span></h2>
+          <button type="button" class="list-toggle" id="sel-toggle" aria-expanded="true" aria-controls="sel-body"></button></div>
         <div class="pe-bar" id="pe-bar" role="region" aria-label="Editing a saved playlist" hidden></div>
+        <div id="sel-body">
         <p class="lead" id="builder-empty">Tick tracks in Song Explorer or Live Sessions &amp; Artists to add them here.</p>
         <ol class="builder-list" id="builder-list"></ol>
         <div class="pe-foot" id="pe-foot" hidden></div>
@@ -1132,6 +1134,7 @@
         <p class="lead">Paste into Soundiiz or anywhere else.</p>
         <textarea class="export-text" id="export-text" readonly></textarea>
         <div class="row" style="margin-top:10px"><button class="btn btn-outline btn-sm" id="btn-copy-text">Copy text</button></div>
+        </div>
       </div>
       <div class="card panel">
         <h2>Saved playlists</h2>
@@ -1641,7 +1644,7 @@ function saveDb(strict) {
    writing tab, then reload the other one.
    canStart(): new changes may begin here.   canStore(): work that is already running may still save.
    ========================================================= */
-const BUILD = 'World Cafe Vault 4.2';   // the app build shown in Imports; not a library, storage or sync version
+const BUILD = 'World Cafe Vault 4.3';   // the app build shown in Imports; not a library, storage or sync version
 const WRITE_LOCK = STORE_KEY + '.writer';
 const role = { state: 'starting', why: '', seen: false };   // starting, writer, finishing, finished, reader, lost
 const canStart = () => role.state === 'writer';
@@ -3129,7 +3132,7 @@ $('#show-cards').addEventListener('click', (e) => {
 const clearSel = () => { if (plDraft || !mayStart()) return; db.selection = []; afterSelectionChange(); };
 $('#btn-clear-sel').addEventListener('click', clearSel);
 $('#selbar-clear').addEventListener('click', clearSel);
-$('#selbar-go').addEventListener('click', () => { if (plDraft) { plShowDraft(); return; } switchView('creator'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+$('#selbar-go').addEventListener('click', () => { if (plDraft) { plOpenDraft(); return; } switchView('creator'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
 $('#btn-add').addEventListener('click', () => openTrackModal(null));
 $('#form-source').addEventListener('change', syncTrackFormMode);
@@ -3614,6 +3617,7 @@ function plBegin(p) {
 function plEnd() {
   if (!canStore()) return;                     // a draft is never dropped by a tab that cannot save
   plDraft = null;
+  selShow(selPref);
   plPick.clear(); plPickAsk = false; plNewName = '';
   try { sessionStorage.removeItem(PL_DRAFT_KEY); } catch (e) { /* storage unavailable */ }
 }
@@ -3631,14 +3635,14 @@ function plTargetIn(lib) {
 const plTargetState = () => plTargetIn(db);
 
 async function plStartEdit(id) {
-  if (plDraft && plDraft.playlistId === id) { plShowDraft(); return; }
+  if (plDraft && plDraft.playlistId === id) { plOpenDraft(); return; }
   if (!(await plLeave())) return;
   if (!stillMine()) return;
   const p = db.playlists.find((x) => x.id === id);
   if (!p) { toast('That playlist is no longer in your library.', 'error'); plRefresh(); return; }
   plBegin(p);
   plRefresh();
-  plShowDraft();
+  plOpenDraft();
 }
 // Ends editing. With unsaved changes it asks first; returns false when you keep editing.
 async function plLeave() {
@@ -3685,11 +3689,13 @@ function plDraftRow(k, op) {
 }
 function plGoPick() {
   plPickAsk = false;
+  selReveal();
   switchView('creator');
   const li = document.querySelector('#builder-list li.pe-pick');
   if (li) li.scrollIntoView({ behavior: 'smooth', block: 'center' });
   toast('That song is in this playlist more than once. Remove the copy you want from the highlighted rows.');
 }
+function plOpenDraft() { selReveal(); plShowDraft(); }
 function plShowDraft() {
   if (currentView !== 'creator') switchView('creator');
   $('#pe-bar').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -3813,7 +3819,7 @@ async function plLoadLatest() {
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-pe]');
   if (!b || b.disabled) return;
-  ({ save: plSaveEdit, revert: plRevert, stop: plLeave, saveas: plSaveAsNew, latest: plLoadLatest, open: plShowDraft })[b.dataset.pe]();
+  ({ save: plSaveEdit, revert: plRevert, stop: plLeave, saveas: plSaveAsNew, latest: plLoadLatest, open: plOpenDraft })[b.dataset.pe]();
 });
 $('#pe-bar').addEventListener('input', (e) => { if (e.target.id === 'pe-newname') plNewName = e.target.value; });
 // Names that differ only by case or spacing are the same name.
@@ -3976,7 +3982,6 @@ function ctFilterOptions() {
   [['#ct-type', '#f-type'], ['#ct-status', '#f-status'], ['#ct-inpl', '#f-inpl']].forEach(([to, from]) => fill(to, $(from).innerHTML));
 }
 function renderCreatorBrowser() {
-  if (!$('#ct-box').open) return;
   ctFilterOptions();
   const f = ctFilters();
   const sel = new Set(selIds());
@@ -4004,12 +4009,32 @@ $('#ct-list').addEventListener('change', (e) => {
   toggleSelect(e.target.closest('li').dataset.id, e.target.checked);
   afterSelectionChange();
 });
-(function ctRestoreOpen() {
-  try { const v = localStorage.getItem(CT_OPEN_KEY); if (v === '0') $('#ct-box').open = false; } catch (e) { /* storage blocked */ }
-})();
-$('#ct-box').addEventListener('toggle', () => {
-  storePut(CT_OPEN_KEY, $('#ct-box').open ? '1' : '0');
-  renderCreatorBrowser();
+// Shows or hides one part of Playlist Creator and labels its button to match.
+function ctShow(btn, body, open, what) {
+  $(body).hidden = !open;
+  $(btn).setAttribute('aria-expanded', open ? 'true' : 'false');
+  $(btn).innerHTML = (open ? 'Hide ' : 'Show ') + what + '<span class="ico">' + (open ? ICON.up : ICON.down) + '</span>';
+}
+const ctOpenSaved = (key) => { try { return localStorage.getItem(key) !== '0'; } catch (e) { return true; } };
+// Find tracks: only the song list and its "Show more" button collapse. Ticks, filters and the number shown stay as they are.
+ctShow('#ct-toggle', '#ct-body', ctOpenSaved(CT_OPEN_KEY), 'list');
+$('#ct-toggle').addEventListener('click', () => {
+  const open = $('#ct-body').hidden;
+  ctShow('#ct-toggle', '#ct-body', open, 'list');
+  storePut(CT_OPEN_KEY, open ? '1' : '0');
+});
+
+// Current selection: everything below the heading collapses, except the bar for editing a saved playlist.
+// Only your own click is remembered on this device. selReveal() opens it for now and leaves that choice alone.
+const SEL_OPEN_KEY = STORE_KEY + '.selOpen';
+let selPref = ctOpenSaved(SEL_OPEN_KEY);
+const selShow = (open) => ctShow('#sel-toggle', '#sel-body', open, 'selection');
+const selReveal = () => selShow(true);
+selShow(selPref);
+$('#sel-toggle').addEventListener('click', () => {
+  selPref = $('#sel-body').hidden;
+  selShow(selPref);
+  storePut(SEL_OPEN_KEY, selPref ? '1' : '0');
 });
 
 
@@ -8773,6 +8798,7 @@ function pqMark() {
   });
 }
 function pqShowList() {
+  if (pq.src === 'sel') selReveal();
   if (pq.src === 'sel' || pq.src === 'ai') { switchView('creator'); const el = document.querySelector((pq.src === 'sel' ? '#builder-list' : '#ai-results') + ' .pq-now'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   openSavedPlaylist(pq.src.slice(3));
   setTimeout(() => { const el = document.querySelector('.playlist-card .pq-now'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 350);
