@@ -699,8 +699,32 @@
   .oa-note .row { margin-top: 8px; }
   .modal p.oa-bad { color: var(--danger); }
   .modal p.oa-busy { font-weight: 600; margin: 10px 0; }
-  #oa-title:focus { outline: none; }
-  #oa-body p { margin: 8px 0; }
+  #oa-title:focus, #or-title:focus { outline: none; }
+  #oa-body p, #or-body p { margin: 8px 0; }
+  .oa-note.ok { background: #ecfdf5; color: #065f46; }
+  .or-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+  .or-bar select { flex: 1 1 200px; min-width: 0; width: auto; }
+  .or-list { max-height: 420px; }
+  .or-list .or-row, .or-now li { display: flex; align-items: center; gap: 8px; padding: 7px 10px; font-size: 0.88rem; }
+  .or-row.changed { background: #f5f3ff; }
+  .or-row.stuck { color: var(--muted); }
+  .or-row.dragging { opacity: 0.45; }
+  .or-row.drop-before { box-shadow: inset 0 2px 0 var(--indigo); }
+  .or-row.drop-after { box-shadow: inset 0 -2px 0 var(--indigo); }
+  .or-grip { flex: none; width: 16px; color: #94a3b8; cursor: grab; user-select: none; text-align: center; }
+  .or-row.stuck .or-grip { cursor: default; }
+  .or-n { flex: none; min-width: 24px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .or-sub { display: block; color: #475569; font-size: 0.78rem; }
+  .or-tools { flex: none; display: flex; align-items: center; gap: 6px; }
+  .or-tools label { display: flex; align-items: center; gap: 6px; padding: 0; font-size: 0.82rem; flex: none; }
+  .oa-list.or-list .or-tools input { width: 72px; height: 34px; padding: 4px 8px; }
+  .or-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 10px 0; }
+  .or-table th, .or-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #eef1f5; overflow-wrap: anywhere; vertical-align: top; }
+  .or-table th { font-size: 0.76rem; color: #475569; }
+  .or-table :is(th, td):not(:first-child) { white-space: nowrap; overflow-wrap: normal; width: 1%; }
+  .or-table .or-moved { color: var(--indigo); font-weight: 700; }
+  .or-over { color: var(--danger); }
+  .or-steps { padding-left: 22px; font-size: 0.9rem; }
   .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
   .modal-backdrop.open { display: flex; }
   .modal { background: var(--card); border-radius: 16px; width: 100%; max-width: 620px; max-height: calc(100vh - 32px); overflow-y: auto; padding: 24px; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25); }
@@ -910,6 +934,17 @@
     .builder-list li { gap: 6px; }
     .builder-list .n { width: 18px; }
     .icon-btn { width: 28px; height: 28px; font-size: 0.85rem; }
+    .or-list { max-height: none; }
+    .or-grip { display: none; }
+    .or-list .or-row { flex-wrap: wrap; align-items: flex-start; }
+    .or-list .or-row .t { flex: 1 1 calc(100% - 40px); }
+    .or-tools { flex: 1 1 100%; padding-left: 32px; }
+    .or-tools .icon-btn { width: 44px; height: 40px; }
+    .or-tools .btn { min-height: 40px; }
+    .oa-list.or-list .or-tools input { height: 40px; font-size: 16px; }
+    .or-bar select, .or-bar .btn { flex: 1 1 100%; justify-content: center; }
+    #or-body .modal-actions { flex-wrap: wrap; }
+    #or-body .modal-actions .btn { flex: 1 1 auto; justify-content: center; }
     /* Phone filter rows: [Dates | Types] [Link Statuses] [Sources | Sort] */
     #f-date { order: 1; } #f-type { order: 2; } #f-status { order: 3; grid-column: 1 / -1; } #f-source { order: 4; } #f-sort { order: 5; }
     .filters select { padding: 10px 26px 10px 10px; background-position: right 6px center; background-size: 16px; text-overflow: ellipsis; }
@@ -1154,6 +1189,7 @@
           <button class="btn btn-outline btn-sm" id="btn-sp-export"><span class="ico" data-icon="spotify"></span>Export to Spotify</button>
           <button class="btn btn-outline btn-sm" id="btn-yt-export"><span class="ico" data-icon="ytmusic"></span>Export to YouTube</button>
           <button class="btn btn-outline btn-sm" id="btn-oa"><span class="ico" data-icon="listMusic"></span>Add to an online playlist…</button>
+          <button class="btn btn-outline btn-sm" id="btn-or"><span class="ico" data-icon="listMusic"></span>Change online order…</button>
         </div>
         <h3>Plain-text export (Artist - Song)</h3>
         <p class="lead">Paste into Soundiiz or anywhere else.</p>
@@ -1450,6 +1486,14 @@
   </div>
 </div>
 
+<!-- Change the order of a playlist that is already online -->
+<div class="modal-backdrop" id="or-modal" role="dialog" aria-modal="true" aria-labelledby="or-title">
+  <div class="modal">
+    <div class="modal-head"><h2 id="or-title" tabindex="-1" style="display:flex;align-items:center;gap:10px"><span class="ico" data-icon="listMusic"></span>Change the order online</h2><button type="button" class="close-x" id="or-close" data-or="close" aria-label="Close">×</button></div>
+    <div id="or-body"></div>
+  </div>
+</div>
+
 <!-- Find duplicates (placed before the track dialog so Edit opens on top of it) -->
 <div class="modal-backdrop" id="dupes-modal" role="dialog" aria-modal="true" aria-labelledby="dupes-title">
   <div class="modal wide">
@@ -1677,7 +1721,7 @@ function saveDb(strict) {
    writing tab, then reload the other one.
    canStart(): new changes may begin here.   canStore(): work that is already running may still save.
    ========================================================= */
-const BUILD = 'World Cafe Vault 4.4';   // the app build shown in Imports; not a library, storage or sync version
+const BUILD = 'World Cafe Vault 4.5';   // the app build shown in Imports; not a library, storage or sync version
 const WRITE_LOCK = STORE_KEY + '.writer';
 const role = { state: 'starting', why: '', seen: false };   // starting, writer, finishing, finished, reader, lost
 const canStart = () => role.state === 'writer';
@@ -1820,6 +1864,8 @@ ytDeleteExport = writeAction('Deleting a YouTube playlist', ytDeleteExport);
 oaPreview = writeAction('Reading an online playlist', oaPreview);
 oaRun = writeAction('Adding to an online playlist', oaRun);
 oaCheck = writeAction('Reading an online playlist', oaCheck);
+orFresh = writeAction('Reading an online playlist', orFresh);
+orRun = writeAction('Changing an online playlist', orRun);
 oaForget = writeAction('Removing a note', oaForget);
 aiRun = writeAction('AI playlist suggestions', aiRun);
 ootbImport = writeAction('Show import', ootbImport);
@@ -1843,7 +1889,7 @@ const CHANGE_CONTROLS = ['.row-check', '#chk-all', '.ct-check', '[data-act]', '#
   '#ai-run', '#ai-use', '#ai-add', '#ai-clear', '#ai-results [data-op]', '#selbar-add', '#selbar-clear', '[data-add-pl]',
   '#import-modal .cc-body :is(button, input, select, .file-drop, label.btn):not(#btn-backup)',
   '#resolve-body :is(button, input, select):not(#rs-cancel, #yt-cancel)',
-  '#btn-oa', '#oa-body :is(button, input, select):not([data-oa="close"])', '#sp-export-body :is(button, input):not([data-close])', '#yt-export-body :is(button, input):not([data-close])'].join(', ');
+  '#btn-oa', '#oa-body :is(button, input, select):not([data-oa="close"])', '#btn-or', '#or-body :is(button, input, select):not([data-or="close"])', '#sp-export-body :is(button, input):not([data-close])', '#yt-export-body :is(button, input):not([data-close])'].join(', ');
 ['click', 'mousedown', 'keydown', 'change', 'submit', 'dragstart', 'drop'].forEach((type) => document.addEventListener(type, (e) => {
   if (canStart() || !e.target.closest || !e.target.closest(CHANGE_CONTROLS)) return;
   if (type === 'keydown' && /^(Tab|Escape|Shift|Control|Alt|Meta|Arrow.*|Page.*)$/.test(e.key)) return;
@@ -2804,6 +2850,7 @@ function renderCreator() {
       '<button class="btn btn-outline btn-sm" data-pl="load">Load into selection</button>' +
       '<button class="btn btn-outline btn-sm" data-pl="copy">Copy text</button>' +
       '<button class="btn btn-outline btn-sm" data-pl="online">Add to an online playlist…</button>' +
+      '<button class="btn btn-outline btn-sm" data-pl="reorder">Change online order…</button>' +
       '<button class="btn btn-soft btn-sm" data-pl="delete" style="color:var(--danger)">Delete</button></div></div></details>';
   }).join('');
   pqRender();
@@ -3562,6 +3609,7 @@ $('#saved-playlists').addEventListener('click', async (e) => {
   if (!p) return;
   const act = btn.dataset.pl;
   if (act === 'online') { openOnlineAdd('pl:' + p.id); return; }
+  if (act === 'reorder') { openReorder(p.id); return; }
   if (act === 'up' || act === 'down') {
     e.preventDefault();
     const i = db.playlists.indexOf(p);
@@ -3745,7 +3793,7 @@ function renderPlEdit() {
   bar.hidden = foot.hidden = !on;
   $('#pl-save-row').style.display = on ? 'none' : '';
   $('#btn-clear-sel').style.display = on ? 'none' : '';
-  ['#btn-sp-export', '#btn-yt-export', '#btn-oa'].forEach((s) => { $(s).disabled = on; $(s).title = on ? 'Save your changes or stop editing to export' : ''; });
+  ['#btn-sp-export', '#btn-yt-export', '#btn-oa', '#btn-or'].forEach((s) => { $(s).disabled = on; $(s).title = on ? 'Save your changes or stop editing to export' : ''; });
   if (!on) { bar.innerHTML = foot.innerHTML = ''; return; }
   const name = escapeHtml(plDraft.name), dirty = plDirty(), empty = !plDraft.rows.length, state = plTargetState();
   const save = '<button type="button" class="btn btn-indigo" data-pe="save"' + (dirty && !empty && state === 'ok' ? '' : ' disabled') + '>Save changes to "' + name + '"</button>';
@@ -5762,7 +5810,7 @@ $('#yt-save').addEventListener('click', () => {
    ========================================================= */
 const YTA_SCOPE = 'https://www.googleapis.com/auth/youtube';
 const YTA_TOKEN_KEY = 'worldCafeVault.youtubeToken';
-const YT_UNITS = { playlistInsert: 50, itemInsert: 50, playlistDelete: 50, list: 1 };
+const YT_UNITS = { playlistInsert: 50, itemInsert: 50, itemMove: 50, playlistDelete: 50, list: 1 };
 let ytaTokenClient = null;
 let ytaGisLoading = null;
 
@@ -6166,22 +6214,24 @@ async function oaReadOnce(t) {
         songs.push(s ? { rid: s.id || null, name: s.name || '', artists: (s.artists || []).map((a) => ({ name: a.name || '' })), key: s.uri || s.id || '' } : { rid: null, name: '', artists: [], key: '', blank: true }); });
       if (!got.length || songs.length >= total) break;
     }
-    return { name: m.name || 'Untitled', privacy: m.public ? 'public' : 'private', songs, hidden: 0,
+    return { name: m.name || 'Untitled', privacy: m.public ? 'public' : 'private', songs, hidden: 0, snap: m.snapshot_id,   // snap, placed: only used for reordering
       moving: songs.length !== total || (songs.length > 100 && (await head()).snapshot_id !== m.snapshot_id) };
   }
   const p = ((await oaGet('yt', '/playlists?part=snippet,contentDetails,status&id=' + id)).items || [])[0];
   if (!p) throw oaErr('YouTube could not find this playlist. It may have been deleted.', { status: 404 });
   if (!p.snippet || p.snippet.channelId !== t.account) throw oaNotYours();
   const totals = new Set();
+  let placed = true;
   for (let page = ''; ;) {
     const r = await oaGet('yt', '/playlistItems?part=snippet&maxResults=50&playlistId=' + id + (page ? '&pageToken=' + encodeURIComponent(page) : ''));
     if (r.pageInfo) totals.add(r.pageInfo.totalResults);
     (r.items || []).forEach((x) => { const s = x.snippet || {}, owner = s.videoOwnerChannelTitle || '';
+      if (s.position !== songs.length) placed = false;
       songs.push({ rid: (s.resourceId && s.resourceId.videoId) || null, name: s.title || '', artists: [{ name: owner.replace(/ - Topic$/, '') }], key: x.id, blank: !owner && /^(Private|Deleted) video$/.test(s.title || '') }); });
     page = r.nextPageToken;
     if (!page) break;
   }
-  return { name: p.snippet.title || 'Untitled', privacy: (p.status && p.status.privacyStatus) || '', songs,
+  return { name: p.snippet.title || 'Untitled', privacy: (p.status && p.status.privacyStatus) || '', songs, placed,
     hidden: Math.max(0, ((p.contentDetails || {}).itemCount || 0) - songs.length), moving: totals.size > 1 || new Set(songs.map((s) => s.key)).size !== songs.length };
 }
 const oaPrint = (r) => JSON.stringify([r.name, r.songs.map((s) => s.key)]);
@@ -6294,6 +6344,7 @@ function openOnlineAdd(src, back) {
 }
 // Back from Spotify's own page: the same songs stay ticked.
 function oaResume(back) {
+  if (back && back.or) { openReorder(back.src); return; }
   if (back && (back.src === 'sel' ? db.selection.length : db.playlists.some((p) => 'pl:' + p.id === back.src))) openOnlineAdd(back.src, back);
 }
 function oaClose() {
@@ -6572,6 +6623,586 @@ $('#oa-modal').addEventListener('change', (e) => {
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#confirm-modal').classList.contains('open')) oaClose(); });
 $('#btn-oa').addEventListener('click', () => openOnlineAdd('sel'));
+
+/* =========================================================
+   Change the order of a playlist that is already online (Spotify or YouTube).
+   Only positions change: the same playlist keeps its ID, link and songs. orMove() is the only function here that sends
+   anything, and it can only move songs that are already there. It is never repeated by the app: after any doubt it stops
+   and reads the playlist again. The whole order is compared before every move and after the last one.
+   The order from before a run is stored on this device first, so it can be brought back through the same preview.
+   ========================================================= */
+const OR_KEY = STORE_KEY + '.orderCopies';         // per device: saved original orders, per account and playlist
+const OR_WAITS = [2000, 4000, 8000];               // pauses before reading again while a move is not visible yet
+let or = null;                                     // the open window
+
+const orKeys = (read) => read.songs.map((s) => s.key);
+const orSame = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+const orFixed = (s) => !!s.blank || !s.key || /^spotify:(episode|show):/.test(s.key);   // never moved by the app
+const orName = (s) => (s.blank && !s.name ? 'Unavailable item' : s.name || 'Untitled');
+
+/* ---------- The one request that changes something ---------- */
+// mv: { key, rid, from, len, to }, places counted from 0, "to" as it will be after the move. Throws rather than send anything else.
+function orBody(svc, playlistId, mv, snap) {
+  const whole = (n) => Number.isInteger(n) && n >= 0;
+  if (!playlistId || !whole(mv.from) || !whole(mv.to) || !whole(mv.len) || mv.len < 1 || mv.from === mv.to) throw new Error('This move is not valid.');
+  if (svc === 'sp') {
+    if (typeof snap !== 'string' || !snap) throw new Error('Spotify gave no version for this playlist.');
+    return { range_start: mv.from, insert_before: mv.to > mv.from ? mv.to + mv.len : mv.to, range_length: mv.len, snapshot_id: snap };
+  }
+  if (mv.len !== 1 || !mv.key || !mv.rid) throw new Error('This move is not valid.');
+  return { id: mv.key, snippet: { playlistId, resourceId: { kind: 'youtube#video', videoId: mv.rid }, position: mv.to } };
+}
+// Sent once. Answers accepted, refused (certainly not moved) or unclear (it may have been moved).
+async function orMove(t, mv, snap, token) {
+  let body, r;
+  try { body = JSON.stringify(orBody(t.svc, t.id, mv, snap)); } catch (e) { return { state: 'refused', why: e.message }; }
+  if (t.svc === 'yt') ytAddUnits(YT_UNITS.itemMove);
+  try { r = await oaFetch(t.svc, t.svc === 'sp' ? '/playlists/' + encodeURIComponent(t.id) + '/items' : '/playlistItems?part=snippet', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body }, token); }
+  catch (e) { return { state: 'unclear', why: 'No answer came back from ' + OA_NAME[t.svc] + '.' }; }
+  if (r.ok) return { state: 'accepted' };
+  return { state: r.status >= 500 || r.status === 408 || r.status === 409 ? 'unclear' : 'refused', manual: r.reason === 'manualSortRequired', why: oaWhy(t.svc, r) };
+}
+
+/* ---------- Reading ---------- */
+async function orRead(t) {
+  try { return await oaRead(t); } catch (e) {
+    if (e.message === oaNotYours().message) e.message = 'This playlist does not belong to the signed-in account, so its order cannot be changed here.';
+    throw e;
+  }
+}
+// Why this playlist cannot be reordered safely, or ''.
+function orBlocked(t, read) {
+  if (t.svc === 'yt' && read.hidden) return 'YouTube hides ' + oaN(read.hidden, 'video') + ' of this playlist from the app, so the numbers cannot be trusted. Its order cannot be changed here.';
+  if (t.svc === 'yt' && !read.placed) return 'YouTube\'s numbers do not match the order it lists, so the order cannot be changed here right now.';
+  if (t.svc === 'sp' && !read.snap) return 'Spotify gave no version for this playlist, so its order cannot be changed here.';
+  if (read.songs.filter((s) => !orFixed(s)).length < 2) return 'There are not enough songs here to change the order.';
+  return '';
+}
+
+/* ---------- Working out the moves ---------- */
+// The longest run of items already in the right order. list: [{ v, must }]; every "must" item is part of it. Returns indexes.
+function orLongest(list) {
+  const n = list.length, low = [], high = [];
+  for (let i = 0, m = -1; i < n; i++) { low[i] = m; if (list[i].must) m = list[i].v; }
+  for (let i = n - 1, m = Infinity; i >= 0; i--) { high[i] = m; if (list[i].must) m = list[i].v; }
+  const ends = [], prev = [];
+  list.forEach((x, i) => {
+    if (x.v <= low[i] || x.v >= high[i]) return;
+    let a = 0, b = ends.length;
+    while (a < b) { const m = (a + b) >> 1; if (list[ends[m]].v < x.v) a = m + 1; else b = m; }
+    prev[i] = a ? ends[a - 1] : -1; ends[a] = i;
+  });
+  const out = [];
+  for (let i = ends.length ? ends[ends.length - 1] : -1; i >= 0; i = prev[i]) out.unshift(i);
+  return out;
+}
+// From the order "keys" to the order "goal" (the same keys). fixed[i]: never moved itself. blocks: neighbors that stay
+// together move as one (Spotify). Returns { moves, order, moved }, or null if it cannot be done without moving a fixed item.
+function orPlan(keys, goal, fixed, blocks) {
+  const n = keys.length, places = new Map(), nth = new Map(), pairs = [], place = new Array(n).fill(-1), taken = new Array(n).fill(false);
+  if (goal.length !== n) return null;
+  goal.forEach((k, i) => places.set(k, (places.get(k) || []).concat(i)));
+  let last = -1;
+  for (let i = 0; i < n; i++) {
+    const own = places.get(keys[i]) || [], k = nth.get(keys[i]) || 0;
+    if (k >= own.length) return null;
+    nth.set(keys[i], k + 1);
+    if (fixed[i]) { if (own[k] < last) return null; last = own[k]; pairs.push({ i, v: own[k], must: true }); }
+    else for (let j = own.length - 1; j >= 0; j--) pairs.push({ i, v: own[j] });   // the same song twice: any of its places will do
+  }
+  orLongest(pairs).forEach((p) => { place[pairs[p].i] = pairs[p].v; taken[pairs[p].v] = true; });
+  for (let i = 0; i < n; i++) if (place[i] < 0) { place[i] = places.get(keys[i]).find((p) => !taken[p]); taken[place[i]] = true; }
+  const units = [];
+  for (let i = 0; i < n; i++) {
+    const u = units[units.length - 1];
+    if (blocks && u && place[i] === u.v + u.len) { u.len++; u.must = u.must || fixed[i]; } else units.push({ i, v: place[i], len: 1, must: fixed[i] });
+  }
+  const stay = new Set(orLongest(units)), at = [], now = keys.map((_, i) => i), moves = [], moved = new Set();
+  place.forEach((p, i) => { at[p] = i; });
+  units.filter((u, k) => !stay.has(k)).sort((a, b) => a.v - b.v).forEach((u) => {
+    const from = now.indexOf(u.i), part = now.splice(from, u.len), to = u.v ? now.indexOf(at[u.v - 1]) + 1 : 0;
+    now.splice(to, 0, ...part);
+    part.forEach((i) => moved.add(i));
+    if (to !== from) moves.push({ from, to, len: u.len, item: u.i, end: u.v });
+  });
+  return now.every((i, p) => keys[i] === goal[p]) ? { moves, order: now, moved } : null;
+}
+// Which songs the preview calls "moved" (indexes); the others only shift. For words only, never for the moves that are sent:
+// Spotify may get the same order by moving the neighbors as one block. Songs the user did not touch count as moved only if
+// nothing else explains the order, then as few as possible, then the ones that are really sent.
+function orMarks(order, fixed, picked, sent) {
+  const n = order.length, w = n + 1, top = new Array(n + 1).fill(-1), sum = [], prev = [], high = [];
+  const better = (a, b) => (b < 0 || (a >= 0 && sum[a] >= sum[b]) ? a : b);
+  for (let p = n - 1, m = Infinity; p >= 0; p--) { high[p] = m; if (fixed[order[p]]) m = order[p]; }
+  let best = -1, low = -1;
+  order.forEach((i, p) => {
+    if (i < low || i > high[p]) return;          // would mean moving an item that stays where it is
+    if (fixed[i]) low = i;
+    let q = -1;
+    for (let k = i; k > 0; k -= k & -k) q = better(q, top[k]);
+    prev[p] = q; sum[p] = (picked(i) ? w : w * w) + (sent.has(i) ? 0 : 1) + (q < 0 ? 0 : sum[q]);
+    for (let k = i + 1; k <= n; k += k & -k) top[k] = better(top[k], p);
+    best = better(best, p);
+  });
+  const moved = new Set(order);
+  for (let p = best; p >= 0; p = prev[p]) moved.delete(order[p]);
+  return moved;
+}
+const orApply = (keys, mv) => { const l = keys.slice(), part = l.splice(mv.from, mv.len); l.splice(mv.to, 0, ...part); return l; };
+// Puts the items named in "want" into that order. Items not named keep their number; names not found are returned as missing (indexes).
+function orMatch(ids, want, skip) {
+  const free = new Map(), picked = [], missing = [], hit = new Set();
+  ids.forEach((id, i) => { if (id && !(skip && skip[i]) || (id === '' && !skip)) free.set(id, (free.get(id) || []).concat(i)); });
+  want.forEach((id, w) => { const l = free.get(id); if (l && l.length) { const i = l.shift(); picked.push(i); hit.add(i); } else missing.push(w); });
+  let k = 0;
+  return { order: ids.map((_, i) => (hit.has(i) ? picked[k++] : i)), missing, rest: ids.map((_, i) => i).filter((i) => !hit.has(i)) };
+}
+// Fixed items keep the order they have among themselves, because the app never moves them.
+function orKeepFixed(order, songs) {
+  const spots = order.map((i, p) => (orFixed(songs[i]) ? p : -1)).filter((p) => p >= 0), items = spots.map((p) => order[p]).sort((a, b) => a - b), out = order.slice();
+  spots.forEach((p, k) => { out[p] = items[k]; });
+  return out;
+}
+const orPages = (n) => Math.max(1, Math.ceil(n / 50));
+// YouTube units for a run: account checked, playlist read, then one move and one reading each time.
+const orCost = (n, moves) => YT_UNITS.list * (1 + (orPages(n) + 1) * (moves + 1)) + YT_UNITS.itemMove * moves;
+const orSpare = (n) => YT_UNITS.list * (orPages(n) + 1) * OR_WAITS.length;   // kept back for extra readings
+
+/* ---------- Saved original orders ---------- */
+// [{ id, svc, account, playlistId, name, at, state: 'open' | 'done', songs: [{ key, name, artist }], after }], oldest first.
+// open: a run was started and has not finished. done: it finished with the order "after". Returns null if it cannot be read.
+function orCopies() {
+  try { const l = JSON.parse(localStorage.getItem(OR_KEY) || '[]'); return Array.isArray(l) ? l : null; } catch (e) { return null; }
+}
+const orOf = (l, t) => (l || []).filter((c) => c.svc === t.svc && c.account === t.account && c.playlistId === t.id);
+const orStore = (l) => storePut(OR_KEY, l.length ? JSON.stringify(l) : null);
+const orCopy = (id) => (orCopies() || []).find((c) => c.id === id) || null;
+const orWhen = (c) => labelFromIso(new Date(c.at).toLocaleDateString('en-CA')) + ', ' + new Date(c.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+// Before the first move. A new reorder stores a fresh copy; finishing or restoring an earlier one keeps using that one's copy.
+// Returns what orClose() needs, or null: then nothing may be sent.
+function orOpenCopy(pv, read) {
+  const l = orCopies();
+  if (!l) return null;
+  if (pv.copyId) {
+    const c = l.find((x) => x.id === pv.copyId);
+    if (!c) return null;
+    const run = { id: c.id, was: c.state, after: c.after };
+    c.state = 'open'; delete c.after;
+    return orStore(l) ? run : null;
+  }
+  const mine = orOf(l, pv.t), newest = mine[mine.length - 1];
+  const c = { id: 'o' + Date.now().toString(36) + randomString(6), svc: pv.t.svc, account: pv.t.account, playlistId: pv.t.id, name: read.name, at: new Date().toISOString(), state: 'open',
+    songs: read.songs.map((s) => ({ key: s.key, name: orName(s), artist: (s.artists[0] || {}).name || '' })) };
+  l.push(c);
+  return orStore(l) ? { id: c.id, was: '', mixed: !!newest && newest.state === 'open' } : null;   // mixed: an earlier run is still unfinished
+}
+// After the last reading. finished: the playlist shows exactly the wanted order. nothing: certainly no song was moved.
+function orCloseCopy(x) {
+  let l = orCopies();
+  const run = x.copy, c = l && run && l.find((y) => y.id === run.id);
+  if (!c) return;
+  const others = (y) => y.id === c.id || !orOf([y], x.t).length;
+  if (x.finished) {
+    if (x.kind === 'restore') l = l.filter((y) => y.id !== c.id && (others(y) || y.state === 'open'));   // brought back: no longer needed
+    else { c.state = 'done'; c.after = x.goal; l = l.filter((y) => others(y) || y.state === 'open'); }               // older finished copies go
+  } else if (x.nothing) {
+    if (run.was) { c.state = run.was; if (run.after) c.after = run.after; } else l = l.filter((y) => y.id !== c.id);
+  } else {
+    l = l.filter((y) => others(y) || y.state === 'open');
+    if (run.mixed) l = l.filter((y) => y.id !== c.id);   // this one holds a mixed order; the true original is already kept
+  }
+  orStore(l);
+}
+
+/* ---------- Steps ---------- */
+function openReorder(src) {
+  if (!mayStart() || plBusy('change an online playlist')) return;
+  or = { step: 'pick', svc: 'sp', src: src || '', lists: {}, target: '', busy: '', note: '', error: '' };
+  $('#or-modal').classList.add('open');
+  orRender(true);
+  orLoad();
+}
+function orClose() {
+  if (!or || or.step === 'run') return;
+  or = null;
+  $('#or-modal').classList.remove('open');
+}
+async function orLoad() {
+  const me = or, svc = me && me.svc;
+  if (!me || !oaReady(svc) || me.lists[svc]) return;
+  const l = me.lists[svc] = { loading: true, account: null, items: [], error: '' };
+  orRender();
+  try { l.account = await oaAccount(svc); l.items = await oaPlaylists(svc, l.account); } catch (e) { l.error = e.message; }
+  l.loading = false;
+  if (or === me && me.step === 'pick') orRender();
+}
+// Reads the playlist, then hands the reading to next(). Used by every step that is not a run.
+async function orFresh(t, next) {
+  const me = or;
+  if (!me || !t || me.busy || me.step === 'run') return;
+  me.busy = 'Reading the whole playlist…'; me.error = me.note = '';
+  orRender();
+  try {
+    if (!oaReady(t.svc)) throw oaErr('Connect to ' + OA_NAME[t.svc] + ' again, with permission to update playlists.');
+    if ((await oaAccount(t.svc)).id !== t.account) throw oaErr('A different ' + OA_NAME[t.svc] + ' account is signed in now. Close this window and start again.');
+    const read = await orRead(t), why = orBlocked(t, read);
+    if (or !== me) return;
+    if (why) throw oaErr(why);
+    next(me, read);
+  } catch (e) { me.error = e.message; }
+  me.busy = '';
+  if (or === me) orRender(true);
+}
+function orArrange(me, t, read, order) {
+  me.t = Object.assign({}, t, { name: read.name });
+  me.read = read;
+  me.order = order || read.songs.map((_, i) => i);
+  me.picked = me.picked || new Set();            // keys of the songs moved by hand, for the words in the preview
+  me.fill = null; me.ask = -1; me.said = ''; me.pv = me.res = null;
+  if (!db.playlists.some((p) => p.id === me.src)) {
+    const rec = ((t.svc === 'sp' ? db.spotifyExports : db.youtubeExports) || []).find((x) => x.id === t.id);
+    me.src = rec && db.playlists.some((p) => p.id === rec.fromPlaylistId) ? rec.fromPlaylistId : (db.playlists[0] || {}).id || '';
+  }
+  me.step = 'arrange';
+}
+function orChoose() {
+  const me = or, l = me && me.lists[me.svc], p = l && l.items.find((x) => x.id === me.target);
+  if (!p) return;
+  const t = { svc: me.svc, id: p.id, account: l.account.id, name: p.name };
+  orFresh(t, (m, read) => { m.picked = null; orArrange(m, t, read); });
+}
+// Moves one song in the list on screen only. Items that stay put are skipped over.
+function orShift(i, to) {
+  const me = or, free = me.order.map((x, p) => (orFixed(me.read.songs[x]) ? -1 : p)).filter((p) => p >= 0);
+  const list = free.map((p) => me.order[p]), from = list.indexOf(i);
+  if (from < 0) return;
+  list.splice(from, 1);
+  list.splice(Math.max(0, Math.min(list.length, to(from, free))), 0, i);
+  free.forEach((p, k) => { me.order[p] = list[k]; });
+  me.picked.add(me.read.songs[i].key);
+  me.said = orName(me.read.songs[i]) + ' is now number ' + (me.order.indexOf(i) + 1) + '.';
+}
+const orNear = (place) => (from, free) => { const at = free.findIndex((p) => p >= place); return at < 0 ? free.length - 1 : at; };
+function orUseSaved() {
+  const me = or, p = db.playlists.find((x) => x.id === me.src);
+  if (!p) return;
+  const items = p.items.map((it) => { const t = it.trackId && trackById(it.trackId); return { rid: t ? oaRid(me.svc, t) : null, name: t ? t.song : it.song || '' }; });
+  const m = orMatch(me.read.songs.map((s) => s.rid || ''), items.map((x) => x.rid || '-'), me.read.songs.map((s) => orFixed(s) || !s.rid));
+  me.order = m.order; me.ask = -1; me.picked = new Set();
+  me.fill = { name: p.name, found: items.length - m.missing.length, missing: m.missing.map((w) => items[w].name), rest: new Set(m.rest) };
+  me.said = m.missing.length === items.length ? 'No song of "' + p.name + '" was found online, so nothing changed.' : 'The list now has the order of "' + p.name + '". Nothing is sent yet.';
+}
+// kind: order (from the list), rest (what a stopped run did not reach) or restore (a saved original order).
+function orPreview(me, t, read, order, kind, copyId, more) {
+  const songs = read.songs, keep = orKeepFixed(order, songs), goal = keep.map((i) => songs[i].key), plan = orPlan(orKeys(read), goal, songs.map(orFixed), t.svc === 'sp');
+  if (!plan) throw oaErr('The app could not work out safe moves for this order.');
+  const hand = kind === 'restore' || !me.picked ? new Set() : me.picked, marks = orMarks(plan.order, songs.map(orFixed), (i) => hand.has(songs[i].key), plan.moved);
+  me.t = Object.assign({}, t, { name: read.name });
+  me.pv = Object.assign({ kind, copyId: copyId || '', t: me.t, read, goal, plan, marks, print: oaPrint(read), bent: !orSame(keep, order), missing: [], added: [] }, more || {});
+  me.step = 'preview';
+}
+// A wanted order that was noted by key: from a saved copy, or from before the playlist changed.
+function orToward(me, t, read, want, names, kind, copyId) {
+  const m = orMatch(orKeys(read), want);
+  orPreview(me, t, read, m.order, kind, copyId, { missing: m.missing.map((w) => names[w]), added: m.rest.map((i) => orName(read.songs[i])) });
+}
+function orRestore(id) {
+  const me = or, c = orCopy(id);
+  if (!me) return;
+  if (!c) { me.error = 'The saved order is no longer on this device.'; orRender(); return; }
+  orFresh({ svc: c.svc, id: c.playlistId, account: c.account, name: c.name }, (m, read) => {
+    orToward(m, m.t, read, c.songs.map((s) => s.key), c.songs.map((s) => s.name), 'restore', c.id);
+    if (c.state === 'done' && !orSame(c.after || [], orKeys(read))) m.note = 'The playlist has changed since that reorder. Please check this preview closely.';
+  });
+}
+async function orDiscard(id) {
+  const me = or, c = orCopy(id);
+  if (!me || !c) return;
+  if (!(await confirmDialog('Discard the saved order?', 'The order "' + c.name + '" had before the reorder of ' + orWhen(c) + ' can then no longer be restored from this device. The online playlist does not change.', 'Discard')) || !stillMine()) return;
+  const l = orCopies();
+  if (l) orStore(l.filter((x) => x.id !== id));
+  if (or === me) orRender();
+}
+// Reads until the playlist shows "want". While it still shows "old" it waits and reads again; it never sends anything.
+async function orSettle(t, want, old, waits) {
+  let read = null, error = '';
+  for (let i = 0; ; i++) {
+    try { read = await orRead(t); error = ''; } catch (e) { return { state: 'unread', read: null, error: e.message }; }
+    const now = orKeys(read), placed = t.svc === 'sp' || read.placed;
+    if (placed && orSame(now, want)) return { state: 'new', read, error };
+    if (!orSame(now, old) && !(orSame(now, want) && !placed)) return { state: 'other', read, error };
+    if (i >= waits.length) return { state: 'old', read, error };
+    await sleep(waits[i]);
+  }
+}
+async function orRun() {
+  const me = or;
+  if (!me || me.step !== 'preview' || me.busy || !stillMine()) return;
+  const pv = me.pv, t = pv.t, svc = t.svc, songs = pv.read.songs, moves = pv.plan.moves, n = songs.length;
+  if (!moves.length || (svc === 'yt' && orCost(n, moves.length) + orSpare(n) > ytUnitsLeft())) return;
+  if (syncBusy || rsBusy()) { toast((syncBusy ? 'A sync' : 'Link resolving') + ' is running. Try again when it is done.', 'error'); return; }
+  const back = (error, note) => { me.step = 'preview'; me.error = error || ''; me.note = note || ''; };
+  me.step = 'run'; me.stop = false; me.error = me.note = ''; me.status = 'Checking the account and reading the playlist again…';
+  orRender(true);
+  syncHold(true);
+  try {
+    let read, token;
+    try {
+      if (!oaReady(svc)) throw oaErr('Connect to ' + OA_NAME[svc] + ' again, with permission to update playlists.');
+      if ((await oaAccount(svc)).id !== t.account) throw oaErr('A different ' + OA_NAME[svc] + ' account is signed in now. Close this window and start again.');
+      read = await orRead(t);
+      token = oaToken(svc);
+      if (!token || !oaReady(svc)) throw oaErr('The sign-in has expired. Connect again.');
+      const why = orBlocked(t, read);
+      if (why) throw oaErr(why);
+      if (oaPrint(read) !== pv.print) {
+        orToward(me, t, read, pv.goal, pv.goal.map((k) => orName(songs.find((s) => s.key === k))), pv.kind, pv.copyId);
+        back('', 'Nothing was moved: the playlist changed since the preview. This is a new preview. Please check it again.');
+        return;
+      }
+    } catch (e) { back('Nothing was moved. ' + e.message); return; }
+    const copy = orOpenCopy(pv, read);
+    if (!copy) { back('Nothing was moved. This browser could not store the original order' + (pv.copyId ? ', or it was discarded.' : '.')); return; }
+    const x = { t, kind: pv.kind, goal: pv.goal, goalNames: pv.goal.map((k) => orName(songs.find((s) => s.key === k))), copy, total: moves.length, done: 0, why: '', manual: false, unsure: false, read, readError: '' };
+    let last = '';
+    for (const mv of moves) {
+      const now = orKeys(read), song = songs[mv.item];
+      if (me.stop) { x.why = 'Stopped by you.'; break; }
+      if (!stillMine()) { x.why = 'This tab can no longer save, so nothing more was sent.'; break; }
+      const tok = oaToken(svc);
+      if (!tok || tok.accessToken !== token.accessToken) { x.why = 'The ' + OA_NAME[svc] + ' sign-in changed or ran out, so nothing more was sent.'; break; }
+      if (svc === 'yt' && ytUnitsLeft() < orCost(n, 1)) { x.why = 'Today\'s YouTube units are almost used up, so nothing more was sent. They reset at midnight Pacific time.'; break; }
+      me.status = 'Move ' + (x.done + 1) + ' of ' + moves.length + ': ' + orName(song) + (mv.len > 1 ? ' and ' + (mv.len - 1) + ' more' : '') + '…';
+      orRender();
+      const want = orApply(now, mv), r = await orMove(t, { from: mv.from, to: mv.to, len: mv.len, key: song.key, rid: song.rid }, read.snap, token);
+      last = r.state;
+      const s = await orSettle(t, want, now, r.state === 'refused' ? [] : OR_WAITS);
+      x.read = s.read; x.readError = s.error;
+      if (s.state === 'new' && r.state !== 'refused') x.done++;
+      if (r.state === 'accepted' && s.state === 'new') { read = s.read; continue; }
+      x.manual = !!r.manual;
+      x.during = r.state !== 'refused' && s.state === 'other';   // the move may have happened, together with another change
+      x.unsure = s.state === 'unread' || (r.state !== 'refused' && s.state === 'old');
+      x.why = r.why || (s.state === 'unread' ? 'The playlist could not be read after move ' + (x.done + 1) + '.'
+        : s.state === 'old' ? OA_NAME[svc] + ' accepted move ' + (x.done + 1) + ', but the playlist does not show it yet.'
+          : 'After move ' + (x.done + 1) + ' the playlist did not have the expected order. It was changed somewhere else, or ' + OA_NAME[svc] + ' placed the song differently.');
+      break;
+    }
+    x.nothing = !x.done && (last === '' || last === 'refused');
+    me.res = x;
+    orJudge(me);
+  } finally {
+    if (svc === 'yt' && canStore()) saveDb();   // today's units
+    syncHold(false);
+    if (or === me && me.step === 'run') me.step = me.res ? 'result' : 'preview';
+    if (or === me) orRender(true);
+  }
+}
+function orJudge(me) {
+  const x = me.res;
+  x.finished = !!x.read && orSame(orKeys(x.read), x.goal);
+  if (x.finished) { x.unsure = false; x.nothing = false; }
+  orCloseCopy(x);
+}
+// Check again: only reads.
+function orCheck() {
+  const me = or, x = me && me.res;
+  if (!x) return;
+  orFresh(x.t, (m, read) => { x.read = read; x.readError = ''; orJudge(m); if (!x.finished) m.note = 'The playlist was read again. It does not have the wanted order.'; });
+}
+function orRest() {
+  const x = or && or.res;
+  if (x) orFresh(x.t, (m, read) => orToward(m, x.t, read, x.goal, x.goalNames, 'rest', orCopy(x.copy.id) ? x.copy.id : ''));
+}
+
+/* ---------- Screens ---------- */
+const orBtn = (act, text, cls, v, off) => '<button type="button" class="btn ' + cls + '" data-or="' + act + '"' + (v ? ' data-v="' + escapeHtml(v) + '"' : '') + (off ? ' disabled' : '') + '>' + text + '</button>';
+const orHead = (t, read) => '<p>' + oaLink(t.svc, t.id, t.name) + '<br><span class="small">' + [OA_NAME[t.svc], read && read.privacy, read && oaN(read.songs.length, 'song')].filter(Boolean).join(' · ') + '</span></p>';
+const orLine = (s) => '<b>' + escapeHtml(orName(s)) + '</b>' + (s.artists[0] && s.artists[0].name ? ' · ' + escapeHtml(s.artists.map((a) => a.name).join(', ')) : '');
+const orNames = (l) => l.slice(0, 12).map(escapeHtml).join(', ') + (l.length > 12 ? ' and ' + (l.length - 12) + ' more' : '');
+function orRender(focus) {
+  if (!or) return;
+  const box = $('#or-body'), keep = [...box.querySelectorAll('.oa-list')].map((l) => l.scrollTop), step = box.dataset.step;
+  box.innerHTML = ({ pick: orPickHtml, arrange: orArrangeHtml, preview: orPreviewHtml, run: orRunHtml, result: orResultHtml })[or.step](or);
+  box.dataset.step = or.step;
+  if (step === or.step) box.querySelectorAll('.oa-list').forEach((l, i) => { l.scrollTop = keep[i] || 0; });
+  $('#or-close').disabled = or.step === 'run';
+  if (focus) { $('#or-modal .modal').scrollTop = 0; $('#or-title').focus({ preventScroll: true }); }
+}
+function orPickHtml(me) {
+  const svc = me.svc, off = me.busy ? ' disabled' : '';
+  return '<div class="seg" role="group" aria-label="Service">' + ['sp', 'yt'].map((s) => '<button type="button" class="seg-btn' + (s === svc ? ' active' : '') + '" data-or="svc" data-v="' + s + '" aria-pressed="' + (s === svc) + '"' + off + '>' + icon(s === 'sp' ? 'spotify' : 'ytmusic') + OA_NAME[s] + '</button>').join('') + '</div>' +
+    '<h3 class="oa-h">Playlist</h3>' + orTargetsHtml(me, off) + oaMsg(me) +
+    '<div class="modal-actions">' + orBtn('close', 'Cancel', 'btn-soft') + '<button type="button" class="btn btn-indigo" id="or-next" data-or="choose"' + (me.target && !me.busy ? '' : ' disabled') + '>Show its order</button></div>';
+}
+function orTargetsHtml(me, off) {
+  const svc = me.svc, tok = oaToken(svc), l = me.lists[svc];
+  if (!oaReady(svc)) {
+    if (!db.settings[svc === 'sp' ? 'spotifyClientId' : 'youtubeClientId']) return '<p>Set up the ' + OA_NAME[svc] + ' connection first.</p>' + orBtn('setup', 'Open Connections', 'btn-outline');
+    return (svc === 'yt' ? '<p>Sign in to see the playlists on your channel.</p>' : (tok ? '<p><b>Spotify is connected, but not with permission to update playlists.</b></p>' : '') +
+      '<p>To change the order, Spotify must also allow this app to see your private playlists and to change your public ones. These are the same permissions as for adding songs.</p>') +
+      orBtn('connect', icon(svc === 'sp' ? 'spotify' : 'ytmusic') + (svc === 'sp' && tok ? 'Reconnect to allow updates' : 'Connect ' + OA_NAME[svc]), 'btn-outline');
+  }
+  if (!l || l.loading) return '<p class="oa-busy" role="status">Reading your playlists…</p>';
+  if (l.error) return '<div class="oa-note bad" role="alert">' + escapeHtml(l.error) + '</div>' + orBtn('reload', 'Try again', 'btn-outline btn-sm');
+  const recs = (svc === 'sp' ? db.spotifyExports : db.youtubeExports) || [], linked = (db.linkedPlaylists || []).filter((x) => x.svc === svc), copies = orCopies() || [];
+  const has = (list, p) => list.some((x) => x.id === p.id), open = (p) => orOf(copies, { svc, account: l.account.id, id: p.id }).some((c) => c.state === 'open');
+  const label = (p) => { const x = recs.find((y) => y.id === p.id); return x && x.at ? 'exported ' + labelFromIso(new Date(x.at).toLocaleDateString('en-CA')) : ''; };
+  const groups = [['Exported by this app', l.items.filter((p) => has(recs, p))], ['Linked earlier', l.items.filter((p) => !has(recs, p) && has(linked, p))], ['Your other playlists', l.items.filter((p) => !has(recs, p) && !has(linked, p))]];
+  return '<p class="small">Signed in as <b>' + escapeHtml(l.account.name) + '</b></p>' +
+    (l.items.length ? '<div class="oa-list" role="radiogroup" aria-label="Playlist to reorder">' + groups.filter((g) => g[1].length).map((g) => '<div class="oa-group">' + g[0] + '</div>' + g[1].map((p) =>
+      '<div class="oa-pl"><label><input type="radio" name="or-target" value="' + escapeHtml(p.id) + '"' + (me.target === p.id ? ' checked' : '') + off + '><span class="t"><b>' + escapeHtml(p.name) + '</b><span class="muted small">' +
+        [p.count === null ? '' : oaN(p.count, 'song'), label(p)].filter(Boolean).map(escapeHtml).join(' · ') + '</span>' + (open(p) ? '<span class="oa-tag">Unfinished reorder: original order saved</span>' : '') + '</span></label>' + oaLink(svc, p.id) + '</div>').join('')).join('') + '</div>' : '<p>This account has no playlists of its own.</p>');
+}
+function orCopiesHtml(me) {
+  const l = orCopies(), now = orKeys(me.read);
+  if (!l) return '<div class="oa-note bad">The saved original orders cannot be read in this browser, so nothing can be moved.</div>';
+  const mine = orOf(l, me.t), undo = mine.filter((c) => c.state === 'done' && orSame(c.after || [], now)).pop();
+  return mine.filter((c) => c.state === 'open').reverse().map((c) => { const same = orSame(c.songs.map((s) => s.key), now);
+    return '<div class="oa-note warn or-open"><b>The reorder of ' + escapeHtml(orWhen(c)) + ' did not finish.</b> ' + (same ? 'The playlist has its original order again.' : 'The order from before it is saved on this device.') +
+      '<div class="row">' + (same ? '' : orBtn('restore', 'Restore original order…', 'btn-outline btn-sm', c.id, me.busy)) + orBtn('discard', 'Discard saved order', 'btn-soft btn-sm', c.id, me.busy) + '</div></div>'; }).join('') +
+    (undo ? '<div class="oa-note">Last reordered here ' + escapeHtml(orWhen(undo)) + '.<div class="row">' + orBtn('restore', 'Undo this reorder…', 'btn-outline btn-sm', undo.id, me.busy) + '</div></div>' : '');
+}
+function orArrangeHtml(me) {
+  const songs = me.read.songs, off = me.busy ? ' disabled' : '', changed = me.order.some((i, p) => songs[i].key !== songs[p].key), noted = oaNoted(me.t).length;
+  const free = me.order.filter((i) => !orFixed(songs[i])), first = free[0], end = free[free.length - 1];
+  const row = (i, p) => { const s = songs[i], stuck = orFixed(s), rest = me.fill && me.fill.rest.has(i);
+    const sub = [stuck ? (s.blank || !s.key ? 'unavailable' : 'podcast episode') + ', stays where it is' : '', !stuck && rest ? 'not in "' + me.fill.name + '"' + (i === p ? ', keeps its number' : '') : '', i !== p ? 'was ' + (i + 1) : ''].filter(Boolean).join(' · ');
+    const b = (act, ic, name, dis) => '<button type="button" class="icon-btn" data-or="' + act + '" data-v="' + i + '" aria-label="Move ' + escapeHtml(orName(s)) + ' ' + name + '"' + (dis || off ? ' disabled' : '') + '>' + icon(ic) + '</button>';
+    return '<li class="or-row' + (stuck ? ' stuck' : '') + (i !== p ? ' changed' : '') + '" data-i="' + i + '">' + (stuck ? '<span class="or-grip"></span>' : '<span class="or-grip" title="Drag to move" aria-hidden="true">⠿</span>') + '<span class="or-n">' + (p + 1) + '</span>' +
+      '<span class="t">' + orLine(s) + (sub ? '<span class="or-sub">' + escapeHtml(sub) + '</span>' : '') + '</span>' +
+      (stuck ? '' : '<span class="or-tools">' + (me.ask === i
+        ? '<label>Number <input type="number" id="or-to" inputmode="numeric" min="1" max="' + songs.length + '" value="' + (p + 1) + '"></label><button type="button" class="btn btn-indigo btn-sm" data-or="place" data-v="' + i + '">Move</button><button type="button" class="btn btn-soft btn-sm" data-or="ask" data-v="-1">Cancel</button>'
+        : b('up', 'up', 'up', i === first) + b('down', 'down', 'down', i === end) + '<button type="button" class="btn btn-outline btn-sm" data-or="ask" data-v="' + i + '" aria-label="Move ' + escapeHtml(orName(s)) + ' to a number"' + off + '>Move to…</button>') + '</span>') + '</li>'; };
+  return orHead(me.t, me.read) + oaMsg(me) + orCopiesHtml(me) +
+    (noted ? '<div class="oa-note warn">' + oaN(noted, 'song') + ' sent to this playlist earlier ' + (noted === 1 ? 'is' : 'are') + ' not confirmed yet. If ' + (noted === 1 ? 'it appears' : 'they appear') + ' during a reorder, the reorder stops.</div>' : '') +
+    '<div class="or-bar">' + (db.playlists.length ? '<select id="or-src" aria-label="Saved playlist"' + off + '>' + db.playlists.map((p) => '<option value="' + escapeHtml(p.id) + '"' + (me.src === p.id ? ' selected' : '') + '>Saved: ' + escapeHtml(p.name) + ' (' + p.items.length + ')</option>').join('') + '</select>' +
+      orBtn('saved', 'Use saved playlist\'s order', 'btn-outline btn-sm', '', me.busy) : '') + orBtn('reset', 'Reset to online order', 'btn-soft btn-sm', '', me.busy || !changed) + '</div>' +
+    '<p class="small" id="or-said" role="status">' + escapeHtml(me.said || 'Nothing is sent until you confirm a preview.') + '</p>' +
+    (me.fill && me.fill.missing.length ? '<p class="small">In "' + escapeHtml(me.fill.name) + '" but not found online by its exact link, so not used: ' + orNames(me.fill.missing) + '</p>' : '') +
+    '<ol class="oa-list or-list">' + me.order.map(row).join('') + '</ol>' +
+    '<div class="modal-actions">' + orBtn('pick', 'Back', 'btn-soft', '', me.busy) + '<button type="button" class="btn btn-indigo" id="or-preview" data-or="preview"' + (changed && !me.busy ? '' : ' disabled') + '>Preview</button></div>';
+}
+function orPreviewHtml(me) {
+  const v = me.pv, songs = v.read.songs, m = v.plan.moves.length, n = songs.length, yt = v.t.svc === 'yt';
+  const rows = v.plan.order.map((i, p) => ({ i, p })).filter((r) => r.i !== r.p || v.marks.has(r.i)), changed = rows.filter((r) => r.i !== r.p).length, cost = yt && m ? orCost(n, m) : 0, spare = orSpare(n), left = ytUnitsLeft(), over = cost + spare > left && !!cost;
+  const title = v.kind === 'restore' ? 'This brings back the saved original order.' : v.kind === 'rest' ? 'This finishes the order you wanted.' : '';
+  return orHead(v.t, v.read) + (title ? '<p><b>' + title + '</b></p>' : '') + oaMsg(me) +
+    (m ? '<table class="or-table"><thead><tr><th>Song</th><th>Now</th><th>New</th><th></th></tr></thead><tbody>' + rows.map((r) => '<tr><td>' + orLine(songs[r.i]) + '</td><td>' + (r.i + 1) + '</td><td><b>' + (r.p + 1) + '</b></td><td class="' + (v.marks.has(r.i) ? 'or-moved">' + (r.i === r.p ? 'moved, same number' : 'moved') : 'muted">shifts') + '</td></tr>').join('') + '</tbody></table>' +
+      '<div class="oa-note" id="or-sum"><b>' + oaN(m, 'move') + '</b> · ' + oaN(changed, 'song') + (changed === 1 ? ' changes' : ' change') + ' number · ' + (n - changed) + (n - changed === 1 ? ' stays' : ' stay') +
+        (v.marks.size > m ? '<br>The app gets this order in fewer moves than the ' + v.marks.size + ' songs marked as moved.' : '') +
+        (yt ? '<br><span' + (over ? ' class="or-over"' : '') + '>About <b>' + cost + '</b> YouTube units, plus up to ' + spare + ' if readings are slow; about ' + left.toLocaleString('en-US') + ' of today\'s 10,000 are left (estimate).' + (over ? ' That does not fit. Move fewer songs or wait until midnight Pacific time.' : '') + '</span>' : '') + '</div>'
+      : '<div class="oa-note" id="or-sum">The playlist already has this order. There is nothing to move.</div>') +
+    (v.missing.length ? '<p class="small">No longer in the playlist, so not put back: ' + orNames(v.missing) + '</p>' : '') +
+    (v.added.length ? '<p class="small">Added since then, ' + (v.added.length === 1 ? 'keeps its number' : 'keep their numbers') + ': ' + orNames(v.added) + '</p>' : '') +
+    (v.bent ? '<p class="small">Unavailable items are never moved, so they may not end up exactly where they were.</p>' : '') +
+    (m ? '<p class="small">' + (yt ? 'YouTube allows this only if the playlist\'s ordering is Manual. The app finds that out with the first move. ' : '') + 'Songs are only moved; none are added or removed. Do not edit this playlist anywhere else until it is done.</p>' : '') +
+    '<div class="modal-actions">' + orBtn('back', 'Back', 'btn-soft', '', me.busy) + '<button type="button" class="btn btn-indigo" id="or-go" data-or="go"' + (m && !over && !me.busy ? '' : ' disabled') + '>' + (m ? 'Make ' + oaN(m, 'move') : 'Nothing to move') + '</button></div>';
+}
+function orRunHtml(me) {
+  return '<p>Changing the order of <b>' + escapeHtml(me.pv.t.name) + '</b></p><p class="oa-busy" role="status">' + escapeHtml(me.status) + '</p><p class="small">Keep this tab open, and do not edit the playlist anywhere else.</p>' +
+    '<div class="modal-actions">' + orBtn('stop', me.stop ? 'Stopping after this move…' : 'Stop after this move', 'btn-outline', '', me.stop) + '</div>';
+}
+function orResultHtml(me) {
+  const x = me.res, c = x.copy && orCopy(x.copy.id), off = me.busy, open = c && c.state === 'open' ? c : (orOf(orCopies(), x.t).filter((y) => y.state === 'open').pop() || null);
+  const list = x.read ? '<h3 class="oa-h">Online now</h3><ol class="oa-list or-now">' + x.read.songs.map((s, i) => '<li><span class="or-n">' + (i + 1) + '</span><span class="t">' + orLine(s) + '</span></li>').join('') + '</ol>'
+    : '<div class="oa-note bad">The playlist could not be read, so its order is not known: ' + escapeHtml(x.readError) + '</div>';
+  if (x.finished) return orHead(x.t, x.read) + oaMsg(me) + '<div class="oa-note ok" role="status"><b>' + (x.kind === 'restore' ? 'The original order is back.' : 'Done.') + '</b> The whole playlist was read again and has the order from the preview.</div>' +
+    (x.why ? '<div class="oa-note warn">' + escapeHtml(x.why) + ' The order is right all the same.</div>' : '') + list +
+    '<div class="modal-actions">' + (c && c.state === 'done' ? orBtn('restore', 'Undo this reorder…', 'btn-outline', c.id, off) : '') + orBtn('close', 'Done', 'btn-indigo', '', off) + '</div>';
+  const steps = x.manual ? '<h3 class="oa-h">YouTube says this playlist is not sorted manually</h3><ol class="or-steps"><li>Open the playlist in YouTube Studio.</li><li>Set its ordering to Manual and save.</li><li>Come back here and read it again.</li></ol><p class="small">Switching may change the order you see online, so you get a fresh list and a new preview.</p>' : '';
+  return orHead(x.t, x.read) + oaMsg(me) + '<div class="oa-note warn" role="status"><b>' + (x.nothing ? 'Nothing was moved.' : x.unsure ? 'Not confirmed: ' + x.done + ' of ' + oaN(x.total, 'move') + ' seen.' : x.during ? 'Stopped at move ' + (x.done + 1) + ' of ' + x.total + '.' : 'Stopped after ' + x.done + ' of ' + oaN(x.total, 'move') + '.') + '</b> ' +
+      (x.manual ? '' : escapeHtml(x.why)) + (x.nothing ? '' : ' Nothing was sent again.' + (x.read ? ' The playlist may now have a mixed order.' : '')) + '</div>' + steps +
+    (open ? '<div class="oa-note">The original order is saved on this device. It is kept until you restore or discard it.</div>' : '') + list +
+    '<div class="modal-actions">' + orBtn('close', 'Close', 'btn-soft', '', off) + (x.unsure || !x.read ? orBtn('check', 'Check again', 'btn-outline', '', off) : '') +
+      (x.manual ? orBtn('again', 'Read it again', 'btn-outline', '', off) : x.kind === 'restore' && open ? '' : orBtn('rest', x.nothing ? 'New preview' : 'Preview the rest', 'btn-outline', '', off)) + (open ? orBtn('restore', 'Restore original order…', 'btn-indigo', open.id, off) : '') + '</div>';
+}
+
+function orService(svc) {
+  if (!or || or.busy || or.svc === svc) return;
+  or.svc = svc; or.target = ''; or.note = or.error = '';
+  orRender(); orLoad();
+  const f = $('#or-body [data-v="' + svc + '"]'); if (f) f.focus();
+}
+// The service switch acts when the mouse button goes down: the window may resize under the pointer when a list arrives.
+$('#or-modal').addEventListener('mousedown', (e) => { const b = e.button === 0 && e.target.closest('[data-or="svc"]'); if (b && !b.disabled) { e.preventDefault(); orService(b.dataset.v); } });
+$('#or-modal').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-or]');
+  if (!b || b.disabled || !or) return;
+  const me = or, v = b.dataset.v, act = b.dataset.or;
+  if (act === 'close') orClose();
+  if (act === 'svc') orService(v);
+  if (act === 'setup') { orClose(); openConnections(); }
+  if (act === 'connect') { if (me.svc === 'sp') spConnect({ or: true, src: me.src }); else ytaConnect(); }
+  if (act === 'reload') { delete me.lists[me.svc]; orLoad(); }
+  if (act === 'choose') orChoose();
+  if (act === 'pick') { me.step = 'pick'; me.said = me.note = me.error = ''; orRender(true); if (!oaReady(me.svc)) delete me.lists[me.svc]; }
+  if (act === 'up' || act === 'down') {
+    me.note = me.error = ''; orShift(+v, (from) => from + (act === 'up' ? -1 : 1)); orRender();
+    const f = $('#or-body [data-or="' + act + '"][data-v="' + v + '"]:not([disabled])') || $('#or-body [data-i="' + v + '"] button:not([disabled])'); if (f) f.focus();
+  }
+  if (act === 'ask') { const was = me.ask; me.ask = +v; orRender(); const f = +v < 0 ? $('#or-body [data-or="ask"][data-v="' + was + '"]') : $('#or-to'); if (f) { f.focus(); if (f.select) f.select(); } }
+  if (act === 'place') orPlace(+v);
+  if (act === 'saved') { me.note = me.error = ''; orUseSaved(); orRender(); }
+  if (act === 'reset') { me.order = me.read.songs.map((_, i) => i); me.fill = null; me.ask = -1; me.picked = new Set(); me.said = 'The list has the online order again.'; orRender(); }
+  if (act === 'preview') { try { me.note = me.error = ''; orPreview(me, me.t, me.read, me.order, 'order'); orRender(true); } catch (err) { me.error = err.message; orRender(); } }
+  if (act === 'back') { const p = me.pv, order = p.kind === 'order' ? p.plan.order : null; if (!order) me.picked = null; me.note = me.error = me.said = ''; orArrange(me, p.t, p.read, order); orRender(true); }
+  if (act === 'go') { b.disabled = true; orRun(); }
+  if (act === 'stop') { me.stop = true; orRender(); }
+  if (act === 'check') orCheck();
+  if (act === 'rest') orRest();
+  if (act === 'again') orFresh(me.res.t, (m, read) => orArrange(m, m.res.t, read, orKeepFixed(orMatch(orKeys(read), m.res.goal).order, read.songs)));
+  if (act === 'restore') orRestore(v);
+  if (act === 'discard') orDiscard(v);
+});
+function orPlace(i) {
+  const me = or, el = $('#or-to'), n = el ? Number(el.value) : NaN;
+  if (!Number.isInteger(n) || n < 1 || n > me.read.songs.length) { me.said = 'Type a number from 1 to ' + me.read.songs.length + '.'; $('#or-said').textContent = me.said; if (el) el.focus(); return; }
+  me.ask = -1;
+  if (me.order.indexOf(i) !== n - 1) orShift(i, orNear(n - 1));
+  if (me.order.indexOf(i) !== n - 1) me.said += ' Number ' + n + ' belongs to an item that stays where it is.';
+  orRender();
+  const f = $('#or-body [data-or="ask"][data-v="' + i + '"]'); if (f) f.focus();
+}
+$('#or-modal').addEventListener('change', (e) => {
+  if (!or) return;
+  if (e.target.name === 'or-target') { or.target = e.target.value; $('#or-next').disabled = !!or.busy; }
+  if (e.target.id === 'or-src') or.src = e.target.value;
+});
+$('#or-modal').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'or-to' && or) { e.preventDefault(); orPlace(or.ask); } });
+// Dragging by the handle, on computers.
+let orDrag = -1;
+$('#or-modal').addEventListener('mousedown', (e) => { const g = e.target.closest('.or-grip'), li = g && g.closest('.or-row:not(.stuck)'); if (li && !or.busy) li.draggable = true; });
+$('#or-modal').addEventListener('dragstart', (e) => {
+  const li = e.target.closest && e.target.closest('.or-row');
+  if (!li || !li.draggable) return;
+  orDrag = +li.dataset.i;
+  e.dataTransfer.effectAllowed = 'move';
+  try { e.dataTransfer.setData('text/plain', ''); } catch (err) { /* some browsers need data set */ }
+  li.classList.add('dragging');
+});
+$('#or-modal').addEventListener('dragover', (e) => {
+  if (orDrag < 0) return;
+  e.preventDefault();
+  const li = e.target.closest('.or-row');
+  document.querySelectorAll('.or-row.drop-before, .or-row.drop-after').forEach((c) => c.classList.remove('drop-before', 'drop-after'));
+  if (!li || +li.dataset.i === orDrag) return;
+  const r = li.getBoundingClientRect();
+  li.classList.add(e.clientY < r.top + r.height / 2 ? 'drop-before' : 'drop-after');
+});
+$('#or-modal').addEventListener('drop', (e) => {
+  if (orDrag < 0 || !or || or.step !== 'arrange') return;
+  e.preventDefault();
+  const li = e.target.closest('.or-row'), i = orDrag;
+  if (!li || +li.dataset.i === i) return;
+  const from = or.order.indexOf(i);
+  let to = or.order.indexOf(+li.dataset.i) + (li.classList.contains('drop-before') ? 0 : 1);
+  if (from < to) to--;
+  if (to !== from) { orShift(i, orNear(to)); orRender(); }
+});
+$('#or-modal').addEventListener('dragend', () => { orDrag = -1; document.querySelectorAll('.or-row').forEach((c) => { c.draggable = false; c.classList.remove('dragging', 'drop-before', 'drop-after'); }); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#confirm-modal').classList.contains('open')) orClose(); });
+$('#btn-or').addEventListener('click', () => openReorder(''));
 
 /* =========================================================
    AI Playlist Builder. The app calls your own Cloudflare Worker (the relay), which
